@@ -232,6 +232,26 @@ const HomePage = () => {
 
         </div>
       </section>
+
+      {/* ─── About Us Link / CTA ─── */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-14 pb-12 sm:pb-16">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl bg-slate-50 border border-slate-200/80 px-6 sm:px-8 py-5 sm:py-6">
+          <div className="text-center sm:text-left">
+            <p className="font-serif-display text-lg sm:text-xl font-bold text-slate-900">
+              Want to know more about our story and mission?
+            </p>
+            <p className="text-slate-600 text-xs sm:text-sm mt-0.5">
+              Learn how CareNearn connects families with people who truly care.
+            </p>
+          </div>
+          <button
+            onClick={() => navigate("/about-us")}
+            className="shrink-0 inline-flex items-center gap-2 px-6 py-2.5 rounded-full border-2 border-rose-300 text-rose-500 font-bold text-xs sm:text-sm bg-white hover:bg-rose-50 active:scale-95 transition-all duration-200"
+          >
+            About Us <FaArrowRight className="text-[11px]" />
+          </button>
+        </div>
+      </section>
     </div>
   );
 };

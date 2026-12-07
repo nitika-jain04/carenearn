@@ -1,0 +1,387 @@
+import React from "react";
+import { useNavigate } from "react-router-dom";
+import Navbar from "./Navbar";
+import Footer from "./footer";
+import { FaArrowRight, FaSeedling, FaTimes } from "react-icons/fa";
+import { FiChevronDown, FiChevronUp } from "react-icons/fi";
+import { IoSparkles } from "react-icons/io5";
+
+export function DiscoveryPageShell({ children }) {
+  return (
+    <div className="flex flex-col min-h-screen font-sans text-slate-800 antialiased bg-[#FAF7F5]">
+      <Navbar />
+      <main className="flex-grow max-w-7xl mx-auto px-4 sm:px-8 lg:px-14 py-8 sm:py-10 w-full space-y-8 sm:space-y-10">
+        {children}
+      </main>
+      <Footer />
+    </div>
+  );
+}
+
+export function DiscoveryHero({
+  badgeText,
+  eyebrowNote,
+  title,
+  highlightSubtitle,
+  description,
+  calloutCards,
+}) {
+  return (
+    <section className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#fdf2ee] via-[#FAF7F5] to-[#edf7f6] border border-rose-100/90 p-6 sm:p-9 shadow-sm">
+      <div className="absolute -top-24 -right-24 w-72 h-72 bg-rose-200/30 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute -bottom-24 -left-24 w-72 h-72 bg-teal-200/25 rounded-full blur-3xl pointer-events-none" />
+
+      <div className="max-w-4xl space-y-3.5 relative z-10">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 border border-rose-200/80 text-[#E8436E] text-xs font-bold uppercase tracking-wider shadow-2xs">
+          <IoSparkles className="text-[#E8436E]" />
+          <span>{badgeText}</span>
+        </div>
+
+        {eyebrowNote && (
+          <p className="text-xs sm:text-sm font-semibold text-slate-500 uppercase tracking-wider">
+            {eyebrowNote}
+          </p>
+        )}
+
+        <h1 className="font-serif-display text-3xl sm:text-4xl lg:text-[2.65rem] font-bold text-[#112540] tracking-tight leading-[1.15]">
+          {title}
+        </h1>
+
+        {highlightSubtitle && (
+          <p className="text-base sm:text-lg font-semibold text-[#E8436E]">
+            {highlightSubtitle}
+          </p>
+        )}
+
+        <div className="text-sm sm:text-base text-slate-600 leading-relaxed font-medium max-w-2xl">
+          {description}
+        </div>
+
+        {calloutCards && calloutCards.length > 0 && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-3">
+            {calloutCards.map((card, idx) => (
+              <div
+                key={idx}
+                className={`flex items-start gap-3.5 p-4 rounded-2xl bg-white/95 border shadow-xs ${
+                  card.accent === "teal"
+                    ? "border-teal-100/90"
+                    : "border-rose-100/90"
+                }`}
+              >
+                <div
+                  className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 text-base border ${
+                    card.accent === "teal"
+                      ? "bg-teal-50 text-teal-600 border-teal-100"
+                      : "bg-rose-50 text-[#E8436E] border-rose-100"
+                  }`}
+                >
+                  {card.icon}
+                </div>
+                <div>
+                  <h4 className="text-xs sm:text-sm font-bold text-[#112540]">
+                    {card.title}
+                  </h4>
+                  <p className="text-xs text-slate-600 leading-snug mt-0.5">
+                    {card.description}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+const badgeVariantClasses = {
+  rose: "bg-gradient-to-br from-[#E8436E] to-rose-500 text-white shadow-sm shadow-rose-500/25",
+  teal: "bg-teal-600 text-white shadow-sm shadow-teal-600/20",
+  navy: "bg-[#112540] text-white shadow-sm",
+};
+
+export function DiscoveryStepCard({
+  stepNumber,
+  badgeVariant = "rose",
+  title,
+  subtitle,
+  rightBadge,
+  className = "",
+  children,
+}) {
+  return (
+    <section
+      className={`bg-white rounded-[28px] p-6 sm:p-8 border border-rose-100/80 shadow-sm space-y-6 ${className}`}
+    >
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+        <div className="flex items-center gap-3.5">
+          <span
+            className={`w-9 h-9 rounded-2xl flex items-center justify-center text-sm font-bold shrink-0 ${
+              badgeVariantClasses[badgeVariant] || badgeVariantClasses.rose
+            }`}
+          >
+            {stepNumber}
+          </span>
+          <div>
+            <h2 className="font-serif-display text-lg sm:text-xl font-bold text-[#112540]">
+              {title}
+            </h2>
+            {subtitle && (
+              <p className="text-xs text-slate-500 mt-0.5">{subtitle}</p>
+            )}
+          </div>
+        </div>
+
+        {rightBadge && <div className="flex items-center gap-2">{rightBadge}</div>}
+      </div>
+
+      {children}
+    </section>
+  );
+}
+
+export function SkillCategoryGrid({
+  categories,
+  expandedCategory,
+  onCategoryClick,
+  selectedItems,
+  onToggleItem,
+  onSelectAll,
+  onClearCategory,
+  customInputConfig,
+}) {
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+      {categories.map((cat) => {
+        const isExpanded = expandedCategory === cat.id;
+        const selectedCount = cat.activities.filter((act) =>
+          selectedItems.includes(act)
+        ).length;
+
+        return (
+          <div
+            key={cat.id}
+            className={`flex flex-col rounded-2xl border transition-all duration-200 overflow-hidden ${
+              isExpanded
+                ? "border-rose-400 ring-2 ring-rose-200/80 shadow-md bg-rose-50/20"
+                : "border-slate-200/80 hover:border-rose-300 bg-white shadow-xs hover:shadow-sm"
+            }`}
+          >
+            <div
+              onClick={() => onCategoryClick(cat.id)}
+              role="button"
+              tabIndex={0}
+              className="cursor-pointer group flex flex-col"
+            >
+              <div className="relative aspect-[4/3] w-full overflow-hidden bg-slate-100">
+                <img
+                  src={cat.image}
+                  alt={cat.title}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-900/65 via-slate-900/10 to-transparent" />
+                <div className="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between text-white">
+                  <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-black/45 backdrop-blur-xs">
+                    {cat.activities.length} options
+                  </span>
+                  {selectedCount > 0 && (
+                    <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#E8436E] text-white shadow-2xs">
+                      ✓ {selectedCount} selected
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              <div className="p-3.5 flex flex-col justify-between flex-1">
+                <div className="flex items-center gap-2">
+                  <span className={`p-1.5 rounded-lg ${cat.badgeBg}`}>
+                    {cat.icon}
+                  </span>
+                  <h3 className="font-bold text-sm text-[#112540] group-hover:text-[#E8436E] transition-colors">
+                    {cat.title}
+                  </h3>
+                </div>
+                <p className="text-[11px] text-slate-500 mt-1.5 line-clamp-2 leading-snug">
+                  {cat.desc}
+                </p>
+
+                <div className="flex items-center justify-between text-xs font-semibold text-[#E8436E] pt-2.5 mt-2.5 border-t border-slate-100">
+                  <span>{isExpanded ? "Hide activities" : "View & Select"}</span>
+                  {isExpanded ? <FiChevronUp /> : <FiChevronDown />}
+                </div>
+              </div>
+            </div>
+
+            {isExpanded && (
+              <div className="p-3.5 bg-[#fdf2ee]/70 border-t border-rose-200/70 space-y-2.5 animate-fadeIn">
+                <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500 pb-1">
+                  <button
+                    type="button"
+                    onClick={() => onSelectAll(cat)}
+                    className="text-[#E8436E] hover:underline cursor-pointer"
+                  >
+                    Select all
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onClearCategory(cat)}
+                    className="text-slate-500 hover:underline cursor-pointer"
+                  >
+                    Clear
+                  </button>
+                </div>
+
+                <div className="space-y-1.5 max-h-60 overflow-y-auto pr-1">
+                  {cat.activities.map((act) => {
+                    const isChecked = selectedItems.includes(act);
+                    return (
+                      <label
+                        key={act}
+                        className={`flex items-start gap-2 p-2 rounded-xl text-xs transition-all cursor-pointer border ${
+                          isChecked
+                            ? "bg-white border-rose-300 font-medium text-[#112540] shadow-2xs"
+                            : "bg-white/70 border-transparent text-slate-600 hover:bg-white"
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={isChecked}
+                          onChange={() => onToggleItem(act)}
+                          className="mt-0.5 rounded text-[#E8436E] focus:ring-rose-500 accent-[#E8436E] cursor-pointer"
+                        />
+                        <span className="leading-snug">{act}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+
+                {customInputConfig &&
+                  cat.id === customInputConfig.categoryId &&
+                  selectedItems.includes(customInputConfig.triggerActivity) && (
+                    <div className="pt-2">
+                      <input
+                        type="text"
+                        value={customInputConfig.value}
+                        onChange={(e) => customInputConfig.onChange(e.target.value)}
+                        placeholder={customInputConfig.placeholder}
+                        className="w-full text-xs px-3 py-1.5 rounded-xl border border-rose-200 bg-white focus:outline-none focus:ring-2 focus:ring-rose-400"
+                      />
+                    </div>
+                  )}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+export function DiscoveryCtaBar({
+  badgeText,
+  title,
+  description,
+  ctaLabel,
+  ctaIcon,
+  onCtaClick,
+  selectedLabel,
+  selectedItems,
+  emptyMessage,
+  onRemoveItem,
+}) {
+  return (
+    <section className="relative overflow-hidden bg-gradient-to-br from-[#112540] via-[#193357] to-[#0f172a] rounded-[28px] p-6 sm:p-8 text-white shadow-lg space-y-5">
+      <div className="absolute -right-16 -top-16 w-64 h-64 bg-rose-500/15 rounded-full blur-3xl pointer-events-none" />
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
+        <div className="space-y-2 max-w-2xl">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md text-rose-300 text-xs font-semibold border border-white/10">
+            <IoSparkles />
+            <span>{badgeText}</span>
+          </div>
+          <h2 className="font-serif-display text-2xl sm:text-3xl font-bold tracking-tight">
+            {title}
+          </h2>
+          <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            {description}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={onCtaClick}
+          className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-gradient-to-r from-[#E8436E] to-rose-500 hover:from-[#d6335d] hover:to-rose-600 text-white font-bold text-sm sm:text-base transition-all shadow-lg shadow-rose-500/30 hover:shadow-xl cursor-pointer active:scale-95 shrink-0 group"
+        >
+          {ctaIcon}
+          <span>{ctaLabel}</span>
+          <FaArrowRight className="text-xs group-hover:translate-x-1 transition-transform" />
+        </button>
+      </div>
+
+      <div className="pt-4 border-t border-white/10 flex flex-col sm:flex-row sm:items-center gap-2 text-xs relative z-10">
+        <span className="text-slate-300 font-semibold shrink-0">
+          {selectedLabel} ({selectedItems.length}):
+        </span>
+        <div className="flex flex-wrap gap-1.5 flex-1">
+          {selectedItems.length === 0 ? (
+            <span className="text-slate-400 italic">{emptyMessage}</span>
+          ) : (
+            selectedItems.map((act) => (
+              <span
+                key={act}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/12 text-white text-xs border border-white/15 backdrop-blur-xs"
+              >
+                <span className="truncate max-w-[200px] sm:max-w-none">{act}</span>
+                <button
+                  type="button"
+                  onClick={() => onRemoveItem(act)}
+                  className="hover:text-rose-300 cursor-pointer"
+                  title="Remove item"
+                >
+                  <FaTimes className="text-[10px]" />
+                </button>
+              </span>
+            ))
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function DiscoveryPhilosophyBanner({ badgeText, title, subtitle, children }) {
+  const navigate = useNavigate();
+
+  return (
+    <section className="bg-gradient-to-br from-[#fdf2ee] via-[#FAF7F5] to-[#edf7f6] rounded-[28px] p-6 sm:p-8 border border-rose-200/70 shadow-sm space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="max-w-3xl space-y-2.5">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/90 border border-rose-200/80 text-[#E8436E] text-xs font-bold uppercase tracking-wider">
+            <FaSeedling className="text-[#E8436E]" />
+            <span>{badgeText}</span>
+          </div>
+          <h2 className="font-serif-display text-xl sm:text-2xl font-bold text-[#112540] leading-snug">
+            {title}
+          </h2>
+          {subtitle && (
+            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-medium">
+              {subtitle}
+            </p>
+          )}
+        </div>
+
+        {!children && (
+          <button
+            type="button"
+            onClick={() => navigate("/about-us")}
+            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full border-2 border-rose-300 text-[#E8436E] font-bold text-xs sm:text-sm bg-white hover:bg-rose-50 transition-all shrink-0 cursor-pointer"
+          >
+            <span>Learn our vision</span>
+            <FaArrowRight className="text-xs" />
+          </button>
+        )}
+      </div>
+
+      {children}
+    </section>
+  );
+}

@@ -19,6 +19,11 @@ import {
 } from "react-icons/fi";
 import { logout } from "../../store/actions";
 
+const normalizeUserTypes = (types) =>
+  (Array.isArray(types) ? types : [])
+    .map((t) => (typeof t === "string" ? t : t?.roleName || ""))
+    .filter(Boolean);
+
 const Navbar = () => {
   const { pathname } = useLocation();
   const navigate = useNavigate();
@@ -64,7 +69,7 @@ const Navbar = () => {
     const raw = localStorage.getItem("user");
     if (raw) {
       try {
-        return JSON.parse(raw).userTypes || [];
+        return normalizeUserTypes(JSON.parse(raw).userTypes);
       } catch (e) {
         return [];
       }
@@ -97,9 +102,10 @@ const Navbar = () => {
           setIsAdmin(parsedUser.role === "ADMIN");
 
           if (parsedUser.userTypes) {
-            setUserTypes(parsedUser.userTypes);
-            if (!selectedUserType && parsedUser.userTypes.length > 0) {
-              const defaultType = parsedUser.userTypes[0];
+            const normalizedTypes = normalizeUserTypes(parsedUser.userTypes);
+            setUserTypes(normalizedTypes);
+            if (!selectedUserType && normalizedTypes.length > 0) {
+              const defaultType = normalizedTypes[0];
               localStorage.setItem("selectedUserType", defaultType);
               setUserType(defaultType);
             }
@@ -160,15 +166,24 @@ const Navbar = () => {
 
   // Visibility logic — fallback to showing links if userType is empty or null
   const shouldShowFindHelp =
-    isAdmin || !isLoggedIn || !userType || userType === "Care Receiver";
+    isAdmin ||
+    !isLoggedIn ||
+    !userType ||
+    userType === "Care Receiver" ||
+    userType === "Both";
   const shouldShowFindJob =
-    isAdmin || !isLoggedIn || !userType || userType === "Care Giver";
+    isAdmin ||
+    !isLoggedIn ||
+    !userType ||
+    userType === "Care Giver" ||
+    userType === "Both";
   const shouldShowCareNurturers =
     isAdmin ||
     !isLoggedIn ||
     !userType ||
     userType === "Business" ||
-    userType === "Care Receiver";
+    userType === "Care Receiver" ||
+    userType === "Both";
 
   // Formatted display name for user profile card
   const userNameDisplay = userData
@@ -233,6 +248,10 @@ const Navbar = () => {
               Find Opportunities
             </Link>
           )}
+
+          <Link to="/for-everyone" className={desktopLinkClasses("/for-everyone")}>
+            For Everyone
+          </Link>
 
           {/* {shouldShowCareNurturers && (
             <Link to="/care-nurturers" className={desktopLinkClasses("/care-nurturers")}>
@@ -465,15 +484,6 @@ const Navbar = () => {
                     <span>Home</span>
                   </Link>
 
-                  <Link
-                    to="/about-us"
-                    onClick={closeMenu}
-                    className={mobileLinkClasses("/about-us")}
-                  >
-                    <FiInfo className="w-5 h-5 text-rose-500" />
-                    <span>About Us</span>
-                  </Link>
-
                   {shouldShowFindHelp && (
                     <Link
                       to="/find-care"
@@ -497,12 +507,30 @@ const Navbar = () => {
                   )}
 
                   <Link
+                    to="/for-everyone"
+                    onClick={closeMenu}
+                    className={mobileLinkClasses("/for-everyone")}
+                  >
+                    <FiMail className="w-5 h-5 text-rose-500" />
+                    <span>For Everyone</span>
+                  </Link>
+
+                  <Link
+                    to="/about-us"
+                    onClick={closeMenu}
+                    className={mobileLinkClasses("/about-us")}
+                  >
+                    <FiInfo className="w-5 h-5 text-rose-500" />
+                    <span>About Us</span>
+                  </Link>
+
+                  <Link
                     to="/contact-us"
                     onClick={closeMenu}
                     className={mobileLinkClasses("/contact-us")}
                   >
                     <FiMail className="w-5 h-5 text-rose-500" />
-                    <span>Contact Us</span>
+                    <span>Contact</span>
                   </Link>
                 </div>
               </div>

@@ -51,7 +51,11 @@ function MyProfile() {
           reasonToJoin: data.reasonToJoin || "",
           educationalQualifications: data.educationalQualifications || "",
           profession: data.profession || "",
-          userTypes: data.userTypes || (data.userType ? [data.userType] : ["Care Receiver"]),
+          userTypes: (
+            data.userTypes || (data.userType ? [data.userType] : ["Care Receiver"])
+          )
+            .map((t) => (typeof t === "string" ? t : t?.roleName || ""))
+            .filter(Boolean),
           purposes: data.purposes || [],
           imageUrl: data.picture || "/default-profile.svg",
         });
@@ -271,7 +275,7 @@ function MyProfile() {
                       key={i}
                       className="px-3 py-0.5 rounded-full text-xs font-bold bg-rose-50 text-rose-600 border border-rose-200/70"
                     >
-                      {role}
+                      {typeof role === "string" ? role : role?.roleName}
                     </span>
                   ))}
                 </div>

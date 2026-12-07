@@ -75,6 +75,7 @@ export default function RegisterPage() {
   // ── Register Form State ──────────────────────────────────────────────
   const [formData, setFormData] = useState({
     fullName: "",
+    email: "",
     mobileNumber: "",
     dob: "",
     userType: "Both",
@@ -182,6 +183,13 @@ export default function RegisterPage() {
       errs.fullName = "Full name is required";
     }
 
+    if (
+      formData.email.trim() &&
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())
+    ) {
+      errs.email = "Enter a valid email address";
+    }
+
     if (!formData.mobileNumber) {
       errs.mobileNumber = "Mobile number is required";
     } else if (!/^[6-9][0-9]{9}$/.test(formData.mobileNumber)) {
@@ -254,6 +262,7 @@ export default function RegisterPage() {
         name: formData.fullName.trim(),
         firstName: formData.fullName.trim().split(" ")[0] || formData.fullName.trim(),
         lastName: formData.fullName.trim().split(" ").slice(1).join(" ") || "",
+        email: formData.email.trim(),
         phoneNumber: formData.mobileNumber,
         dateOfBirth: formData.dob,
         userTypes: userTypesArray,
@@ -391,12 +400,12 @@ export default function RegisterPage() {
 
       {/* ── Main Two-Column Layout ────────────────────────────────────── */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 lg:px-12 py-5 lg:py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
           {/* ══════════════════════════════════════════════════════════════
               LEFT COLUMN: Story & Illustration & Value Props
-              (Remains permanent and identical for both Register & Sign In)
+              (Uniform, stable, identical across Register & Sign In)
               ══════════════════════════════════════════════════════════════ */}
-          <div className="lg:col-span-5 flex flex-col justify-between h-full pt-1">
+          <div className="lg:col-span-5 flex flex-col pt-1 space-y-4 sm:space-y-5 lg:sticky lg:top-24 self-start">
             <div>
               {/* Pink Tag */}
               <span className="inline-block text-[#E8436E] font-extrabold tracking-[0.2em] text-[11px] uppercase mb-2">
@@ -416,18 +425,18 @@ export default function RegisterPage() {
             </div>
 
             {/* Mother & Daughter Artwork with soft warm backdrop */}
-            <div className="relative my-4 sm:my-5 flex items-center justify-center">
-              <div className="relative w-full max-w-[340px] sm:max-w-[380px] rounded-3xl overflow-hidden bg-rose-50/40">
+            <div className="relative flex items-center justify-center">
+              <div className="relative w-full max-w-[340px] sm:max-w-[380px] rounded-3xl overflow-hidden bg-rose-50/40 border border-rose-100/60 shadow-xs">
                 <img
                   src="/home-page.jpg"
                   alt="Mother and daughter smiling warmly"
-                  className="w-full h-auto max-h-[300px] object-cover object-[18%_35%] select-none drop-shadow-xs"
+                  className="w-full h-auto max-h-[280px] sm:max-h-[300px] object-cover object-[18%_35%] select-none drop-shadow-xs"
                 />
               </div>
             </div>
 
             {/* Bottom 2 Info Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-3 border-t border-rose-100/70">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-3.5 border-t border-rose-100/70">
               {/* For Families */}
               <div className="flex flex-col gap-2 sm:pr-3 sm:border-r sm:border-rose-100/80">
                 <div className="flex items-center gap-2">
@@ -574,6 +583,33 @@ export default function RegisterPage() {
                       />
                       {errors.fullName && (
                         <p className="text-[10px] text-rose-500 mt-1">{errors.fullName}</p>
+                      )}
+                    </div>
+
+                    {/* Email (Optional) */}
+                    <div>
+                      <label className="block text-xs font-bold text-slate-800 mb-1">
+                        Email <span className="text-slate-400 font-normal">(Optional)</span>
+                      </label>
+                      <div className="relative">
+                        <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                          <FiMail className="text-sm" />
+                        </div>
+                        <input
+                          type="email"
+                          name="email"
+                          value={formData.email}
+                          onChange={handleInputChange}
+                          placeholder="Enter your email address"
+                          className={`w-full pl-9 pr-3.5 py-2 sm:py-2.5 rounded-xl border text-xs sm:text-sm bg-white focus:outline-none transition ${
+                            errors.email
+                              ? "border-rose-400 bg-rose-50/20 ring-1 ring-rose-200"
+                              : "border-slate-200 focus:border-rose-400 focus:ring-1 focus:ring-rose-200"
+                          }`}
+                        />
+                      </div>
+                      {errors.email && (
+                        <p className="text-[10px] text-rose-500 mt-1">{errors.email}</p>
                       )}
                     </div>
 

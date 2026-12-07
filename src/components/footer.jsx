@@ -1,87 +1,163 @@
 import React from "react";
-import { FaTwitter } from "react-icons/fa";
-import { FaYoutube } from "react-icons/fa";
-import { FaFacebook } from "react-icons/fa6";
+import { Link } from "react-router-dom";
+import { FaTwitter, FaYoutube, FaFacebook, FaLinkedinIn } from "react-icons/fa6";
 import { RiInstagramFill } from "react-icons/ri";
-import { FaLinkedinIn } from "react-icons/fa6";
-import { Link } from "react-router";
+import { FiPhone, FiMail, FiMapPin, FiArrowUpRight, FiHeart } from "react-icons/fi";
+
+const exploreLinks = [
+  { label: "Home", to: "/" },
+  { label: "About Us", to: "/about-us" },
+  { label: "For Everyone", to: "/for-everyone" },
+  { label: "Contact Us", to: "/contact-us" },
+];
+
+const serviceLinks = [
+  { label: "Find Care", to: "/find-care" },
+  { label: "Find Opportunities", to: "/find-job" },
+  { label: "Join CareNearn", to: "/register" },
+];
+
+const socialLinks = [
+  { icon: FaLinkedinIn, label: "LinkedIn", href: "#" },
+  { icon: RiInstagramFill, label: "Instagram", href: "#" },
+  { icon: FaTwitter, label: "Twitter", href: "#" },
+  { icon: FaFacebook, label: "Facebook", href: "#" },
+  { icon: FaYoutube, label: "YouTube", href: "#" },
+];
 
 const Footer = () => {
   return (
-    <div className="mt-10 px-10 pt-14 pb-5 bg-pink-50">
-      <div className="grid grid-cols-1 gap-10 lg:flex items-start">
-        <div className="lg:w-1/4 flex flex-col gap-5">
-          <img src="/logo-navbar.png" alt="Logo" className="w-fit h-16" />
-          <p className="text-justify">
-            CareNearn is a trusted Indian platform offering compassionate care
-            and support for children and individuals with special needs.
-          </p>
-        </div>
+    <footer className="mt-16 bg-gradient-to-b from-[#FAF7F5] to-rose-50/60 border-t border-rose-100 text-slate-700">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-14 pt-12 pb-8">
+        {/* Main Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8">
+          {/* Brand Column */}
+          <div className="sm:col-span-2 lg:col-span-4 flex flex-col gap-4">
+            <Link to="/" className="inline-flex items-center w-fit">
+              <img
+                src="/logo-navbar.png"
+                alt="CareNearn Logo"
+                className="h-12 w-auto object-contain"
+              />
+            </Link>
 
-        <div className="flex flex-col gap-3 lg:w-1/6">
-          <p className="font-bold text-xl text-rose-500">Quick Links</p>
+            <p className="text-sm text-slate-600 leading-relaxed max-w-sm">
+              Connecting families with trusted, local people for childcare,
+              senior companionship, learning support, and meaningful everyday
+              care.
+            </p>
 
-          <Link
-            to="/"
-            className="hover:underline-offset-2 hover:underline decoration-rose-500 decoration-5"
-          >
-            Home
-          </Link>
-          <Link
-            to="/about-us"
-            className="hover:underline-offset-2 hover:underline decoration-rose-500 decoration-5"
-          >
-            About Us
-          </Link>
-          <Link
-            to="/find-care"
-            className="hover:underline-offset-2 hover:underline decoration-rose-500 decoration-5"
-          >
-            Need Help?
-          </Link>
-          <Link
-            to="/contact-us"
-            className="hover:underline-offset-2 hover:underline decoration-rose-500 decoration-5"
-          >
-            Contact Us
-          </Link>
-        </div>
+            <p className="font-serif-display italic text-sm font-semibold text-[#E8436E]">
+              “Care that connects, Work that matters.”
+            </p>
 
-        <div className="flex flex-col gap-3 lg:w-1/4">
-          <p className="font-bold text-xl text-rose-500">Contact</p>
+            {/* Social Icons */}
+            <div className="flex items-center gap-2.5 pt-1">
+              {socialLinks.map(({ icon: Icon, label, href }) => (
+                <a
+                  key={label}
+                  href={href}
+                  aria-label={label}
+                  className="w-9 h-9 rounded-full bg-white border border-rose-100 text-slate-600 flex items-center justify-center shadow-2xs hover:bg-rose-500 hover:text-white hover:border-rose-500 hover:-translate-y-0.5 transition-all duration-200"
+                >
+                  <Icon className="w-4 h-4" />
+                </a>
+              ))}
+            </div>
+          </div>
 
-          <a href="">
-            <span className="font-bold">Phone:</span> +91 98765 43210
-          </a>
-          <a href="">
-            <span className="font-bold">Email:</span> support@carenearn.com
-          </a>
-          <a href="">
-            <span className="font-bold">Location:</span> Noida, Uttar Pradesh,
-            India
-          </a>
-        </div>
+          {/* Explore Links */}
+          <div className="lg:col-span-2 flex flex-col gap-3">
+            <h3 className="text-xs font-extrabold tracking-[0.18em] uppercase text-[#112540]">
+              Explore
+            </h3>
+            <ul className="flex flex-col gap-2.5">
+              {exploreLinks.map((link) => (
+                <li key={link.to}>
+                  <Link
+                    to={link.to}
+                    className="group inline-flex items-center gap-1 text-sm text-slate-600 hover:text-rose-500 transition-colors"
+                  >
+                    <span>{link.label}</span>
+                    <FiArrowUpRight className="w-3.5 h-3.5 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
 
-        <div className="flex flex-col gap-3 lg:w-1/6">
-          <p className="font-bold text-xl text-rose-500">Follow Us</p>
+          {/* Get Started Links */}
+          <div className="lg:col-span-3 flex flex-col gap-3">
+            <h3 className="text-xs font-extrabold tracking-[0.18em] uppercase text-[#112540]">
+              Get Started
+            </h3>
+            <ul className="flex flex-col gap-2.5">
+              {serviceLinks.map((link) => (
+                <li key={link.to}>
+                  <Link
+                    to={link.to}
+                    className="group inline-flex items-center gap-1 text-sm text-slate-600 hover:text-rose-500 transition-colors"
+                  >
+                    <span>{link.label}</span>
+                    <FiArrowUpRight className="w-3.5 h-3.5 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
 
-          <div className="flex gap-2">
-            <FaLinkedinIn className="text-blue-800 lg:size-8 size-10" />
-            <RiInstagramFill className="text-pink-500 lg:size-8 size-10" />
-            <FaTwitter className="text-blue-700 lg:size-8 size-10" />
-            <FaFacebook className="text-blue-600 lg:size-8 size-10" />
-            <FaYoutube className="text-red-600 lg:size-8 size-10" />
+          {/* Contact Column */}
+          <div className="lg:col-span-3 flex flex-col gap-3">
+            <h3 className="text-xs font-extrabold tracking-[0.18em] uppercase text-[#112540]">
+              Contact
+            </h3>
+            <ul className="flex flex-col gap-3 text-sm text-slate-600">
+              <li>
+                <a
+                  href="tel:+919876543210"
+                  className="inline-flex items-center gap-2.5 hover:text-rose-500 transition-colors"
+                >
+                  <span className="w-8 h-8 rounded-full bg-rose-100/70 text-rose-500 flex items-center justify-center shrink-0">
+                    <FiPhone className="w-3.5 h-3.5" />
+                  </span>
+                  <span>+91 98765 43210</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href="mailto:support@carenearn.com"
+                  className="inline-flex items-center gap-2.5 hover:text-rose-500 transition-colors"
+                >
+                  <span className="w-8 h-8 rounded-full bg-rose-100/70 text-rose-500 flex items-center justify-center shrink-0">
+                    <FiMail className="w-3.5 h-3.5" />
+                  </span>
+                  <span>support@carenearn.com</span>
+                </a>
+              </li>
+              <li className="inline-flex items-start gap-2.5">
+                <span className="w-8 h-8 rounded-full bg-rose-100/70 text-rose-500 flex items-center justify-center shrink-0">
+                  <FiMapPin className="w-3.5 h-3.5" />
+                </span>
+                <span className="pt-1">Noida, Uttar Pradesh, India</span>
+              </li>
+            </ul>
           </div>
         </div>
+
+        {/* Bottom Bar */}
+        <div className="mt-10 pt-6 border-t border-rose-200/60 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+          <p>
+            &copy; {new Date().getFullYear()} CareNearn India Pvt. Ltd. All
+            rights reserved.
+          </p>
+          <p className="inline-flex items-center gap-1.5 text-slate-500">
+            <span>Made with</span>
+            <FiHeart className="w-3.5 h-3.5 text-rose-500 fill-rose-500" />
+            <span>for families &amp; caregivers</span>
+          </p>
+        </div>
       </div>
-
-      {/* <hr className="text-black" /> */}
-
-      <p className="text-center pt-10 font-medium text-sm">
-        &copy; 2026 CareNearn. All Rights Reserved | Powered by CareNearn India
-        Pvt. Ltd.
-      </p>
-    </div>
+    </footer>
   );
 };
 

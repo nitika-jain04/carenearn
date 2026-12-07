@@ -210,7 +210,7 @@ const About = () => {
                 THE BRAND PROMISE
               </span>
               <h3 className="font-serif-display text-2xl sm:text-3xl font-bold tracking-tight">
-                **Care that connects, Work that matters.**
+                Care that connects, Work that matters.
               </h3>
             </div>
           </div>

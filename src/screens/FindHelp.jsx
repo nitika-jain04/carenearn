@@ -1,1109 +1,1040 @@
-// import React from "react";
-// import { useNavigate } from "react-router-dom";
-// import Navbar from "../components/Navbar";
-// import {
-//   FaArrowRight,
-//   FaHeart,
-//   FaShoppingBag,
-//   FaHospital,
-//   FaSeedling,
-//   FaPalette,
-//   FaCubes,
-//   FaFlask,
-//   FaStar,
-//   FaUserFriends,
-//   FaUserGraduate,
-// } from "react-icons/fa";
-// import { MdElderly, MdOutlineMenuBook } from "react-icons/md";
-// import { IoExtensionPuzzle, IoMusicalNoteSharp } from "react-icons/io5";
-// import { LuBaby } from "react-icons/lu";
-// import { TbBulbFilled } from "react-icons/tb";
-
-// // ─── Data ───────────────────────────────────────────────────────────────────
-
-// const childrenCards = [
-//   {
-//     title: "Games & Puzzles",
-//     desc: "Chess, board games, strategy and problem-solving.",
-//     image: "/find_opp/01_chess.avif",
-//     iconBg: "bg-[#FFE5EC]",
-//     iconColor: "text-[#E8436E]",
-//     icon: <IoExtensionPuzzle />,
-//     category: "Child Education",
-//   },
-//   {
-//     title: "Art & Creativity",
-//     desc: "Painting, drawing, craft, sculpture and creative expression.",
-//     image: "/find_opp/02_art_painting.avif",
-//     iconBg: "bg-[#FEF3C7]",
-//     iconColor: "text-[#D97706]",
-//     icon: <FaPalette />,
-//     category: "Child Education",
-//   },
-//   {
-//     title: "Build & Create",
-//     desc: "LEGO, making, writing and hands-on projects.",
-//     image: "/find_opp/03_lego_build.avif",
-//     iconBg: "bg-[#D1FAE5]",
-//     iconColor: "text-[#059669]",
-//     icon: <FaCubes />,
-//     category: "Child Education",
-//   },
-//   {
-//     title: "Stories & Reading",
-//     desc: "Reading together, storytelling and imaginative conversations.",
-//     image: "/find_opp/04_reading_girl.avif",
-//     iconBg: "bg-[#EDE9FE]",
-//     iconColor: "text-[#7C3AED]",
-//     icon: <MdOutlineMenuBook className="text-2xl" />,
-//     category: "Child Education",
-//   },
-//   {
-//     title: "Explore, Learn & Discover",
-//     desc: "Science, nature, museums, interesting conversations and projects.",
-//     image: "/find_opp/05_magnifier_nature.avif",
-//     iconBg: "bg-[#CFFAFE]",
-//     iconColor: "text-[#0891B2]",
-//     icon: <FaFlask />,
-//     category: "Child Education",
-//   },
-// ];
-
-// const seniorsCards = [
-//   {
-//     title: "Appointments & Hospital Visits",
-//     desc: "Accompany them to appointments and help with everyday tasks.",
-//     image: "/find_opp/01_senior_conversation.avif",
-//     iconBg: "bg-[#D1FAE5]",
-//     iconColor: "text-[#059669]",
-//     icon: <FaHospital />,
-//     category: "Senior Care",
-//   },
-//   {
-//     title: "Reading & Conversation",
-//     desc: "Read together, talk, reminisce, discuss interests or simply spend time.",
-//     image: "/find_opp/08_grandmother_reading.avif",
-//     iconBg: "bg-[#FFE4E6]",
-//     iconColor: "text-[#E11D48]",
-//     icon: <MdOutlineMenuBook className="text-2xl" />,
-//     category: "Senior Care",
-//   },
-//   {
-//     title: "Everyday Companionship",
-//     desc: "Share a meal, take a walk, play a game or join them in activities they enjoy.",
-//     image: "/find_opp/12_elderly_couple_walk_2.avif",
-//     iconBg: "bg-[#FEF3C7]",
-//     iconColor: "text-[#D97706]",
-//     icon: <FaHeart />,
-//     category: "Senior Care",
-//   },
-//   {
-//     title: "Shopping & Outings",
-//     desc: "Accompany them for shopping, errands, walks and outings.",
-//     image: "/find_opp/elderly_shopping.avif",
-//     iconBg: "bg-[#EDE9FE]",
-//     iconColor: "text-[#7C3AED]",
-//     icon: <FaShoppingBag />,
-//     category: "Senior Care",
-//   },
-//   {
-//     title: "Hobbies & Interests",
-//     desc: "Gardening, music, arts, crafts and more.",
-//     image: "/find_opp/05_senior_gardening.avif",
-//     iconBg: "bg-[#DCFCE7]",
-//     iconColor: "text-[#15803D]",
-//     icon: <FaSeedling />,
-//     category: "Senior Care",
-//   },
-// ];
-
-// const everyoneCards = [
-//   {
-//     title: "Companionship & Conversation",
-//     desc: "Talk, listen, share and connect.",
-//     image: "/find_opp/06_friends_conversation.avif",
-//     iconBg: "bg-[#E0F2FE]",
-//     iconColor: "text-[#0284C7]",
-//     icon: <FaUserFriends />,
-//     category: "Activities",
-//   },
-//   {
-//     title: "Learning & Mentoring",
-//     desc: "Share knowledge, skills and life experience.",
-//     image: "/find_opp/07_learning_together.avif",
-//     iconBg: "bg-[#CFFAFE]",
-//     iconColor: "text-[#0891B2]",
-//     icon: <TbBulbFilled />,
-//     category: "Activities",
-//   },
-//   {
-//     title: "Creative Projects",
-//     desc: "Build, explore and create together.",
-//     image: "/find_opp/09_yoga.avif",
-//     iconBg: "bg-[#FEF3C7]",
-//     iconColor: "text-[#D97706]",
-//     icon: <FaStar />,
-//     category: "Activities",
-//   },
-//   {
-//     title: "Wellness & Recreation",
-//     desc: "Stay active, enjoy and have fun.",
-//     image: "/find_opp/09_grandparent_child_gardening.avif",
-//     iconBg: "bg-[#DCFCE7]",
-//     iconColor: "text-[#16A34A]",
-//     icon: <IoMusicalNoteSharp />,
-//     category: "Activities",
-//   },
-// ];
-
-// // ─── Reusable Card Components ────────────────────────────────────────────────
-
-// /** Large card used in Children and Seniors sections */
-// function ServiceCard({ title, desc, image, iconBg, iconColor, icon, onClick }) {
-//   return (
-//     <div
-//       onClick={onClick}
-//       role="button"
-//       tabIndex={0}
-//       onKeyDown={(event) => {
-//         if (event.key === "Enter" || event.key === " ") {
-//           event.preventDefault();
-//           onClick();
-//         }
-//       }}
-//       className="group bg-white rounded-2xl p-2 flex flex-col items-center text-center shadow-xs border border-slate-100 hover:shadow-md hover:-translate-y-1 transition-all duration-200 cursor-pointer"
-//     >
-//       <div className="w-full aspect-[4/3] rounded-xl overflow-hidden bg-slate-100 shadow-2xs">
-//         <img
-//           src={image}
-//           alt={title}
-//           loading="lazy"
-//           className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
-//         />
-//       </div>
-//       <div className={`-mt-3.5 mb-2 w-7 h-7 sm:w-8 sm:h-8 rounded-full ${iconBg} ${iconColor} flex items-center justify-center text-xs border-2 border-white shadow-xs group-hover:scale-110 transition-transform`}>
-//         {icon}
-//       </div>
-//       <h3 className="font-bold text-xs sm:text-[13px] text-[#112540] leading-tight">
-//         {title}
-//       </h3>
-//       <p className="text-[11px] text-slate-500 leading-snug mt-1.5">{desc}</p>
-//     </div>
-//   );
-// }
-
-// /** Card used in the Everyone section — same styling as ServiceCard */
-// function ActivityCard(props) {
-//   return <ServiceCard {...props} />;
-// }
-// // ─── Main Component ──────────────────────────────────────────────────────────
-
-// export default function FindHelp() {
-//   const navigate = useNavigate();
-
-//   const handleCardClick = (title, category) => {
-//     navigate("/caretakers", {
-//       state: {
-//         searchCriteria: title,
-//         category: category,
-//         role: "Care Receiver",
-//       },
-//     });
-//   };
-
-//   return (
-//     <div className="flex flex-col min-h-screen font-sans text-slate-800 antialiased overflow-x-hidden">
-//       <Navbar />
-
-//       <main className="flex-grow max-w-7xl mx-auto px-4 sm:px-8 lg:px-14 py-4 sm:py-6 w-full space-y-6">
-
-//         {/* ══════════════════════════════════════════════════════════════
-//             HERO SECTION
-//             ══════════════════════════════════════════════════════════════ */}
-//         <section className="relative bg-white/70 backdrop-blur-xs rounded-3xl p-6 sm:p-8 lg:p-10 border border-rose-100/60 shadow-xs overflow-hidden">
-//           {/* Subtle warm blobs */}
-//           <div className="absolute -top-12 -right-12 w-80 h-80 bg-rose-100/40 rounded-full blur-3xl pointer-events-none" />
-//           <div className="absolute top-1/2 -left-12 w-64 h-64 bg-amber-50/50 rounded-full blur-2xl pointer-events-none" />
-//           <div className="absolute -bottom-10 right-1/4 w-72 h-72 bg-emerald-50/40 rounded-full blur-3xl pointer-events-none" />
-
-//           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
-//             {/* Left Column: Headline & CTA */}
-//             <div className="lg:col-span-5 flex flex-col items-start">
-//               <span className="text-[#E8436E] font-extrabold tracking-[0.2em] text-[11px] uppercase mb-2">
-//                 FIND CARE
-//               </span>
-
-//               <h1 className="font-serif-display text-3xl sm:text-4xl lg:text-[42px] font-bold text-[#112540] leading-[1.14] tracking-tight">
-//                 Find the right person to support, engage and care for someone you love.
-//               </h1>
-
-//               <p className="text-slate-600 text-xs sm:text-sm leading-relaxed mt-3.5 max-w-md">
-//                 From everyday support to meaningful companionship, find someone whose time, skills and interests match your family's needs.
-//               </p>
-
-//               <button
-//                 onClick={() => {
-//                   const el = document.getElementById("sec-children");
-//                   if (el) el.scrollIntoView({ behavior: "smooth" });
-//                 }}
-//                 className="mt-6 inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#E8436E] hover:bg-[#d4335c] active:scale-95 text-white font-bold text-xs sm:text-sm shadow-md shadow-rose-500/25 transition-all cursor-pointer"
-//               >
-//                 <span>Explore Care Options</span>
-//                 <FaArrowRight className="text-[11px]" />
-//               </button>
-//             </div>
-
-//             {/* Center Column: Mother & Daughter Photo */}
-//             <div className="lg:col-span-4 flex justify-center items-center">
-//               <div className="relative w-full max-w-[340px] sm:max-w-[380px] rounded-3xl overflow-hidden bg-rose-50/40 shadow-xs">
-//                 <img
-//                   src="/find_opp/07_learning_together.avif"
-//                   alt="Mother and daughter sharing a warm loving moment"
-//                   className="w-full h-auto max-h-[310px] object-cover object-center select-none"
-//                 />
-//               </div>
-//             </div>
-
-//             {/* Right Column: Handwritten Tagline */}
-//             <div className="lg:col-span-3 flex flex-col justify-center items-start lg:pl-4">
-//               <div className="font-serif-display text-3xl sm:text-4xl text-[#1E3A5F] italic leading-[1.25] tracking-tight">
-//                 <p>Care.</p>
-//                 <p>Connect.</p>
-//                 <p>Contribute.</p>
-//               </div>
-
-//               <div className="my-2.5 text-[#E8436E]">
-//                 <svg
-//                   width="26"
-//                   height="26"
-//                   viewBox="0 0 24 24"
-//                   fill="none"
-//                   stroke="currentColor"
-//                   strokeWidth="2"
-//                   strokeLinecap="round"
-//                   strokeLinejoin="round"
-//                 >
-//                   <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-//                 </svg>
-//               </div>
-
-//               <p className="text-slate-600 text-xs sm:text-[13px] leading-relaxed max-w-[220px]">
-//                 CareNearn brings people together to make everyday life more caring, connected and meaningful.
-//               </p>
-//             </div>
-//           </div>
-//         </section>
-
-//         {/* ══════════════════════════════════════════════════════════════
-//             SECTION 1: FOR CHILDREN
-//             ══════════════════════════════════════════════════════════════ */}
-//         <section
-//           id="sec-children"
-//           className="bg-[#EFF7FC] border border-[#DCEBF6] rounded-3xl px-5 py-3 shadow-xs"
-//         >
-//           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-
-//             {/* Sidebar */}
-//             <div className="lg:col-span-3 flex flex-col justify-between py-1">
-//               <div>
-//                 <div className="w-11 h-11 rounded-full bg-[#DCEBF6] text-[#2C7DA0] flex items-center justify-center text-2xl mb-3 shadow-2xs">
-//                   <LuBaby />
-//                 </div>
-//                 <h2 className="text-xl sm:text-2xl font-bold text-[#112540] leading-tight">
-//                   For Children
-//                 </h2>
-//                 <p className="text-xs text-slate-500 leading-relaxed mt-1.5 max-w-[220px]">
-//                   Play, learn and grow with the right support and companionship.
-//                 </p>
-//               </div>
-
-//               <div className="pt-4">
-//                 <button
-//                   onClick={() => navigate("/caretakers", { state: { category: "Child Education" } })}
-//                   className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#DCEBF6] hover:bg-[#c9e1f2] text-[#2C7DA0] font-bold text-xs transition-all cursor-pointer shadow-2xs"
-//                 >
-//                   <span>Explore all</span>
-//                   <FaArrowRight className="text-[10px]" />
-//                 </button>
-//               </div>
-//             </div>
-
-//             {/* 5 Service Cards */}
-//             <div className="lg:col-span-9 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
-//               {childrenCards.map((card) => (
-//                 <ServiceCard
-//                   key={card.title}
-//                   {...card}
-//                   onClick={() => handleCardClick(card.title, card.category)}
-//                 />
-//               ))}
-//             </div>
-
-//           </div>
-//         </section>
-
-//         {/* ══════════════════════════════════════════════════════════════
-//             SECTION 2: FOR SENIORS
-//             ══════════════════════════════════════════════════════════════ */}
-//         <section
-//           id="sec-seniors"
-//           className="bg-[#F6F2FB] border border-[#E9E1F5] rounded-3xl px-5 py-3 shadow-xs"
-//         >
-//           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-stretch">
-
-//             {/* Sidebar */}
-//             <div className="lg:col-span-3 flex flex-col justify-between py-1">
-//               <div>
-//                 <div className="w-11 h-11 rounded-full bg-[#E9E1F5] text-[#7B4BA6] flex items-center justify-center text-2xl mb-3 shadow-2xs">
-//                   <MdElderly />
-//                 </div>
-//                 <h2 className="text-xl sm:text-2xl font-bold text-[#112540] leading-tight">
-//                   For Seniors
-//                 </h2>
-//                 <p className="text-xs text-slate-500 leading-relaxed mt-1.5 max-w-[220px]">
-//                   Companionship, care and support for a fuller, happier life.
-//                 </p>
-//               </div>
-
-//               <div className="pt-4">
-//                 <button
-//                   onClick={() => navigate("/caretakers", { state: { category: "Senior Care" } })}
-//                   className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#E9E1F5] hover:bg-[#dbcef0] text-[#7B4BA6] font-bold text-xs transition-all cursor-pointer shadow-2xs"
-//                 >
-//                   <span>Explore all</span>
-//                   <FaArrowRight className="text-[10px]" />
-//                 </button>
-//               </div>
-//             </div>
-
-//             {/* 5 Service Cards */}
-//             <div className="lg:col-span-9 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
-//               {seniorsCards.map((card) => (
-//                 <ServiceCard
-//                   key={card.title}
-//                   {...card}
-//                   onClick={() => handleCardClick(card.title, card.category)}
-//                 />
-//               ))}
-//             </div>
-
-//           </div>
-//         </section>
-
-//         {/* ══════════════════════════════════════════════════════════════
-//             SECTION 3: FOR EVERYONE + FIND OPPORTUNITIES PROMO CARD
-//             ══════════════════════════════════════════════════════════════ */}
-//         <section
-//           id="sec-everyone"
-//           className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-stretch"
-//         >
-//           {/* Left Part: For Everyone Container (7 cols) */}
-//           <div className="lg:col-span-7 bg-[#EBF7F2] border border-[#D5EDE3] rounded-3xl px-5 py-3 shadow-xs flex flex-col justify-between">
-//             <div className="flex flex-col sm:flex-row gap-5 items-start sm:items-center justify-between pb-4 border-b border-[#D5EDE3]/80">
-//               <div className="flex items-center gap-3">
-//                 <div className="w-11 h-11 rounded-full bg-[#D5EDE3] text-[#227B5E] flex items-center justify-center text-xl shadow-2xs">
-//                   <FaUserFriends />
-//                 </div>
-//                 <div>
-//                   <h2 className="text-xl sm:text-2xl font-bold text-[#112540] leading-tight">
-//                     For Everyone
-//                   </h2>
-//                   <p className="text-xs text-slate-500 leading-snug mt-0.5">
-//                     Meaningful activities that bring people together.
-//                   </p>
-//                 </div>
-//               </div>
-
-//               <button
-//                 onClick={() => navigate("/caretakers", { state: { category: "Activities" } })}
-//                 className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#D5EDE3] hover:bg-[#c2e4d7] text-[#227B5E] font-bold text-xs transition-all cursor-pointer shadow-2xs"
-//               >
-//                 <span>Explore all</span>
-//                 <FaArrowRight className="text-[10px]" />
-//               </button>
-//             </div>
-
-//             {/* 4 Activity Cards */}
-//             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4">
-//               {everyoneCards.map((card) => (
-//                 <ActivityCard
-//                   key={card.title}
-//                   {...card}
-//                   onClick={() => handleCardClick(card.title, card.category)}
-//                 />
-//               ))}
-//             </div>
-//           </div>
-
-//           {/* Right Part: Find Opportunities Highlight Card (5 cols) */}
-//           <div className="lg:col-span-5 bg-[#FFF6EE] border border-[#FEE3D0] rounded-3xl px-5 py-3 shadow-xs flex flex-col justify-between relative overflow-hidden">
-//             <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
-//               {/* Text & CTA */}
-//               <div className="sm:col-span-7 flex flex-col items-start z-10">
-//                 <div className="flex items-center gap-2 mb-5">
-//                   <div className="w-11 h-11 rounded-full bg-[#FED7AA] text-[#C2410C] flex items-center justify-center text-xl shadow-2xs">
-//                     <FaUserGraduate />
-//                   </div>
-//                   <h3 className="font-bold text-base text-[#112540] leading-tight">
-//                     Find Opportunities
-//                   </h3>
-//                 </div>
-
-//                 <p className="text-xs font-semibold text-slate-700 leading-snug">
-//                   Have time, skills or experience to share?
-//                 </p>
-
-//                 <p className="text-[11px] text-slate-500 leading-relaxed mt-1">
-//                   Whether you're a student, professional, active senior or simply someone who enjoys caring — make a difference while earning.
-//                 </p>
-
-//                 <button
-//                   onClick={() => navigate("/find-job")}
-//                   className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#EA580C] hover:bg-[#c2410c] text-white font-bold text-xs transition-all shadow-xs cursor-pointer active:scale-95"
-//                 >
-//                   <span>Join as a Care Nurturer</span>
-//                   <FaArrowRight className="text-[10px]" />
-//                 </button>
-//               </div>
-
-//               {/* Photo */}
-//               <div className="sm:col-span-5 flex justify-center items-center relative">
-//                 <div className="relative w-full h-full overflow-hidden border-2 border-white shadow-xs bg-orange-100">
-//                   <img
-//                     src="/find_opp/grandmother_grandson.avif"
-//                     alt="Active senior and boy sharing a joyful connection"
-//                     className="w-full h-full object-cover object-center"
-//                   />
-//                 </div>
-//               </div>
-//             </div>
-//           </div>
-//         </section>
-
-//         {/* ══════════════════════════════════════════════════════════════
-//             BOTTOM BANNER: Two needs. One meaningful connection.
-//             ══════════════════════════════════════════════════════════════ */}
-//         <section className="bg-[#EAF5F0] border border-[#CEEADB] rounded-2xl px-4 py-2 shadow-2xs">
-//           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-//             {/* Left title with plant icon */}
-//             <div className="flex items-center gap-3">
-//               <div className="text-[#1B6A56] text-2xl">
-//                 <FaSeedling />
-//               </div>
-//               <h3 className="font-bold text-slate-900 text-sm sm:text-base whitespace-nowrap">
-//                 Two needs. One meaningful connection.
-//               </h3>
-//             </div>
-
-//             {/* Middle explanatory text */}
-//             <div className="text-slate-600 text-[11px] sm:text-xs text-center md:text-left leading-relaxed max-w-xl">
-//               <p>Families need trusted support.</p>
-//               <p>Skilled, caring individuals need meaningful opportunities.</p>
-//               <p className="font-medium text-slate-800">CareNearn brings them together — for a better, brighter tomorrow.</p>
-//             </div>
-
-//             {/* Right Learn More button */}
-//             <button
-//               onClick={() => navigate("/about-us")}
-//               className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#1B6A56] hover:bg-[#145343] active:scale-95 text-white text-xs sm:text-sm font-semibold shadow-xs transition-all shrink-0 cursor-pointer"
-//             >
-//               <span>Learn More</span>
-//               <FaArrowRight className="text-[10px]" />
-//             </button>
-//           </div>
-//         </section>
-
-//       </main>
-
-//       <footer className="mt-6 py-6 bg-white border-t border-slate-100 text-center text-xs text-slate-400">
-//         <p>© {new Date().getFullYear()} CareNearn. All rights reserved.</p>
-//       </footer>
-//     </div>
-//   );
-// }
-
-import React from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import Navbar from "../components/Navbar";
 import {
-  FaArrowRight,
-  FaHeart,
-  FaShoppingBag,
-  FaHospital,
-  FaSeedling,
-  FaPalette,
-  FaCubes,
-  FaFlask,
-  FaStar,
+  DiscoveryPageShell,
+  DiscoveryHero,
+  DiscoveryStepCard,
+  SkillCategoryGrid,
+  DiscoveryCtaBar,
+  DiscoveryPhilosophyBanner,
+} from "../components/CareDiscoveryTemplate";
+import {
+  FaChild,
   FaUserFriends,
   FaUserGraduate,
+  FaCheck,
+  FaLock,
+  FaPhone,
+  FaMapMarkerAlt,
+  FaComments,
+  FaSearch,
+  FaStar,
+  FaTimes,
+  FaArrowRight,
+  FaShieldAlt,
+  FaSeedling,
+  FaRegClock,
+  FaLaptopHouse,
+  FaRegCheckCircle,
+  FaCopy,
+  FaCheckCircle,
 } from "react-icons/fa";
-import { MdElderly, MdOutlineMenuBook } from "react-icons/md";
-import { IoExtensionPuzzle, IoMusicalNoteSharp } from "react-icons/io5";
+import {
+  MdElderly,
+  MdGroups,
+  MdOutlineScience,
+  MdOutlineMenuBook,
+  MdPalette,
+  MdPrecisionManufacturing,
+} from "react-icons/md";
+import {
+  FiChevronDown,
+  FiChevronUp,
+  FiLock,
+  FiSend,
+  FiSearch,
+  FiInfo,
+  FiCheckCircle,
+} from "react-icons/fi";
 import { LuBaby } from "react-icons/lu";
-import { TbBulbFilled } from "react-icons/tb";
-import Footer from "../components/footer";
+import { IoExtensionPuzzle, IoSparkles } from "react-icons/io5";
 
-// ─── Data ───────────────────────────────────────────────────────────────────
-
-const childrenCards = [
+// ─── 5 Main Skill Groups with exact sub-activities ───────────────────────────
+const skillCategories = [
   {
+    id: "games-puzzles",
     title: "Games & Puzzles",
-    desc: "Chess, board games, strategy and problem-solving.",
+    desc: "Outdoor sports, indoor games, jigsaws, 3D puzzles, maths puzzles, card games",
     image: "/find_opp/01_chess.avif",
-    iconBg: "bg-[#FFE5EC]",
-    iconColor: "text-[#E8436E]",
-    icon: <IoExtensionPuzzle />,
-    category: "Child Education",
+    accentColor: "from-amber-500/10 to-orange-500/10 border-orange-200 text-orange-600",
+    badgeBg: "bg-orange-100 text-orange-700",
+    icon: <IoExtensionPuzzle className="text-xl" />,
+    activities: [
+      "Outdoor sports — badminton, tennis, swimming",
+      "Indoor games — chess, Ludo, snakes and ladders",
+      "Jigsaw puzzles — regular and 3D",
+      "Mathematical and logic puzzles",
+      "Card games",
+    ],
   },
   {
-    title: "Art & Creativity",
-    desc: "Painting, drawing, craft, sculpture and creative expression.",
+    id: "arts-performance",
+    title: "Arts & Performance",
+    desc: "Music, dance, theatre, painting, crafts and creative expression",
     image: "/find_opp/02_art_painting.avif",
-    iconBg: "bg-[#FEF3C7]",
-    iconColor: "text-[#D97706]",
-    icon: <FaPalette />,
-    category: "Child Education",
+    accentColor: "from-rose-500/10 to-pink-500/10 border-rose-200 text-rose-600",
+    badgeBg: "bg-rose-100 text-rose-700",
+    icon: <MdPalette className="text-xl" />,
+    activities: [
+      "Music",
+      "Dance",
+      "Theatre and drama",
+      "Painting and drawing",
+      "Creative arts and crafts",
+      "Creative expression in any field",
+    ],
   },
   {
-    title: "Build & Create",
-    desc: "LEGO, making, writing and hands-on projects.",
+    id: "tech-making",
+    title: "Technology & Making",
+    desc: "Computer games, apps, LEGO, electronics, cooking and invention",
     image: "/find_opp/03_lego_build.avif",
-    iconBg: "bg-[#D1FAE5]",
-    iconColor: "text-[#059669]",
-    icon: <FaCubes />,
-    category: "Child Education",
+    accentColor: "from-emerald-500/10 to-teal-500/10 border-emerald-200 text-emerald-600",
+    badgeBg: "bg-emerald-100 text-emerald-700",
+    icon: <MdPrecisionManufacturing className="text-xl" />,
+    activities: [
+      "Create computer games",
+      "Create apps",
+      "LEGO and construction",
+      "Explore electronic items",
+      "Build and invent things",
+      "Food and cooking activities",
+    ],
   },
   {
-    title: "Stories & Reading",
-    desc: "Reading together, storytelling and imaginative conversations.",
+    id: "reading-writing",
+    title: "Reading & Writing",
+    desc: "Reading aloud, book clubs, creative writing and publishing",
     image: "/find_opp/04_reading_girl.avif",
-    iconBg: "bg-[#EDE9FE]",
-    iconColor: "text-[#7C3AED]",
-    icon: <MdOutlineMenuBook className="text-2xl" />,
-    category: "Child Education",
+    accentColor: "from-purple-500/10 to-indigo-500/10 border-purple-200 text-purple-600",
+    badgeBg: "bg-purple-100 text-purple-700",
+    icon: <MdOutlineMenuBook className="text-xl" />,
+    activities: [
+      "Reading books",
+      "Reading aloud to children or seniors",
+      "Book clubs",
+      "Creative writing",
+      "Writing and publishing stories",
+    ],
   },
   {
-    title: "Explore, Learn & Discover",
-    desc: "Science, nature, museums, interesting conversations and projects.",
+    id: "discovery-experiments",
+    title: "Discovery & Experiments",
+    desc: "Exploration, science experiments, projects and hands-on learning",
     image: "/find_opp/05_magnifier_nature.avif",
-    iconBg: "bg-[#CFFAFE]",
-    iconColor: "text-[#0891B2]",
-    icon: <FaFlask />,
-    category: "Child Education",
+    accentColor: "from-sky-500/10 to-cyan-500/10 border-sky-200 text-sky-600",
+    badgeBg: "bg-sky-100 text-sky-700",
+    icon: <MdOutlineScience className="text-xl" />,
+    activities: [
+      "Discover and learn",
+      "Conduct experiments",
+      "Explore nature and the world",
+      "Science projects",
+      "Make projects — e.g. create your own vacuum cleaner",
+      "Hands-on problem-solving and innovation",
+      "Something else you would like to explore",
+    ],
   },
 ];
 
-const seniorsCards = [
+// ─── Support Target Options ──────────────────────────────────────────────────
+const supportTargetOptions = [
   {
-    title: "Appointments & Hospital Visits",
-    desc: "Accompany them to appointments and help with everyday tasks.",
-    image: "/find_opp/01_senior_conversation.avif",
-    iconBg: "bg-[#D1FAE5]",
-    iconColor: "text-[#059669]",
-    icon: <FaHospital />,
-    category: "Senior Care",
+    id: "Child",
+    title: "Child",
+    subtitle: "Connect with a Nurturer",
+    icon: <FaChild className="text-xl" />,
+    color: "border-sky-300 bg-sky-50/70 text-sky-800",
+    activeColor: "border-sky-500 bg-sky-100 text-sky-900 ring-2 ring-sky-400",
   },
   {
-    title: "Reading & Conversation",
-    desc: "Read together, talk, reminisce, discuss interests or simply spend time.",
-    image: "/find_opp/08_grandmother_reading.avif",
-    iconBg: "bg-[#FFE4E6]",
-    iconColor: "text-[#E11D48]",
-    icon: <MdOutlineMenuBook className="text-2xl" />,
-    category: "Senior Care",
+    id: "Senior",
+    title: "Senior",
+    subtitle: "Connect through interests and activities",
+    icon: <MdElderly className="text-2xl" />,
+    color: "border-purple-300 bg-purple-50/70 text-purple-800",
+    activeColor: "border-purple-500 bg-purple-100 text-purple-900 ring-2 ring-purple-400",
   },
   {
-    title: "Everyday Companionship",
-    desc: "Share a meal, take a walk, play a game or join them in activities they enjoy.",
-    image: "/find_opp/12_elderly_couple_walk_2.avif",
-    iconBg: "bg-[#FEF3C7]",
-    iconColor: "text-[#D97706]",
-    icon: <FaHeart />,
-    category: "Senior Care",
+    id: "Adult",
+    title: "Adult",
+    subtitle: "Learn, explore or share an interest",
+    icon: <FaUserGraduate className="text-xl" />,
+    color: "border-emerald-300 bg-emerald-50/70 text-emerald-800",
+    activeColor: "border-emerald-500 bg-emerald-100 text-emerald-900 ring-2 ring-emerald-400",
   },
   {
-    title: "Shopping & Outings",
-    desc: "Accompany them for shopping, errands, walks and outings.",
-    image: "/find_opp/elderly_shopping.avif",
-    iconBg: "bg-[#EDE9FE]",
-    iconColor: "text-[#7C3AED]",
-    icon: <FaShoppingBag />,
-    category: "Senior Care",
-  },
-  {
-    title: "Hobbies & Interests",
-    desc: "Gardening, music, arts, crafts and more.",
-    image: "/find_opp/05_senior_gardening.avif",
-    iconBg: "bg-[#DCFCE7]",
-    iconColor: "text-[#15803D]",
-    icon: <FaSeedling />,
-    category: "Senior Care",
+    id: "Family",
+    title: "Family / mixed age group",
+    subtitle: "Intergenerational shared learning & fun",
+    icon: <FaUserFriends className="text-xl" />,
+    color: "border-amber-300 bg-amber-50/70 text-amber-800",
+    activeColor: "border-amber-500 bg-amber-100 text-amber-900 ring-2 ring-amber-400",
   },
 ];
 
-const everyoneCards = [
-  {
-    title: "Companionship & Conversation",
-    desc: "Talk, listen, share and connect.",
-    image: "/find_opp/06_friends_conversation.avif",
-    iconBg: "bg-[#E0F2FE]",
-    iconColor: "text-[#0284C7]",
-    icon: <FaUserFriends />,
-    category: "Activities",
-  },
-  {
-    title: "Learning & Mentoring",
-    desc: "Share knowledge, skills and life experience.",
-    image: "/find_opp/07_learning_together.avif",
-    iconBg: "bg-[#CFFAFE]",
-    iconColor: "text-[#0891B2]",
-    icon: <TbBulbFilled />,
-    category: "Activities",
-  },
-  {
-    title: "Creative Projects",
-    desc: "Build, explore and create together.",
-    image: "/find_opp/09_yoga.avif",
-    iconBg: "bg-[#FEF3C7]",
-    iconColor: "text-[#D97706]",
-    icon: <FaStar />,
-    category: "Activities",
-  },
-  {
-    title: "Wellness & Recreation",
-    desc: "Stay active, enjoy and have fun.",
-    image: "/find_opp/09_grandparent_child_gardening.avif",
-    iconBg: "bg-[#DCFCE7]",
-    iconColor: "text-[#16A34A]",
-    icon: <IoMusicalNoteSharp />,
-    category: "Activities",
-  },
+// ─── Age Group Options ────────────────────────────────────────────────────────
+const ageGroupOptions = [
+  "Under 5 years",
+  "5–12 years",
+  "13–18 years",
+  "19–59 years",
+  "60+ years",
+  "Mixed ages",
 ];
 
-// ─── Reusable Card Components ────────────────────────────────────────────────
+// ─── Connection Mode Options ──────────────────────────────────────────────────
+const connectionModes = [
+  { id: "In person", title: "In person", desc: "Face-to-face sessions in your locality" },
+  { id: "Online", title: "Online", desc: "Interactive video sessions and mentoring" },
+  { id: "Either — online or in person", title: "Either — online or in person", desc: "Flexible depending on the activity" },
+];
 
-/** Large card used in Children and Seniors sections */
-function ServiceCard({ title, desc, image, iconBg, iconColor, icon, onClick }) {
-  return (
-    <div
-      onClick={onClick}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(event) => {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          onClick();
-        }
-      }}
-      className="group bg-white rounded-2xl p-2 flex flex-col items-center text-center shadow-xs border border-slate-100 hover:shadow-md hover:-translate-y-1 transition-all duration-200 cursor-pointer"
-    >
-      <div className="w-full aspect-[4/3] rounded-xl overflow-hidden bg-slate-100 shadow-2xs">
-        <img
-          src={image}
-          alt={title}
-          loading="lazy"
-          className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
-        />
-      </div>
-      <div className={`-mt-3.5 mb-2 w-7 h-7 sm:w-8 sm:h-8 rounded-full ${iconBg} ${iconColor} flex items-center justify-center text-xs border-2 border-white shadow-xs group-hover:scale-110 transition-transform`}>
-        {icon}
-      </div>
-      <h3 className="font-bold text-xs sm:text-[13px] text-[#112540] leading-tight">
-        {title}
-      </h3>
-      <p className="text-[11px] text-slate-500 leading-snug mt-1.5">{desc}</p>
-    </div>
-  );
-}
+// ─── Frequency Options ────────────────────────────────────────────────────────
+const frequencyOptions = [
+  "One-time activity or project",
+  "Regular engagement",
+  "Flexible / occasional",
+];
 
-/** Card used in the Everyone section — same styling as ServiceCard */
-function ActivityCard(props) {
-  return <ServiceCard {...props} />;
-}
-// ─── Main Component ──────────────────────────────────────────────────────────
+// ─── Registered Care Nurturers (Mock Directory) ──────────────────────────────
+const mockNurturers = [
+  {
+    id: "nurturer-1",
+    name: "Aarav Patel",
+    title: "Computer Science Graduate & Robotics Builder",
+    rating: 4.9,
+    reviewsCount: 38,
+    picture: "/admin1.jpg",
+    locality: "Indiranagar, Bengaluru",
+    pincode: "560038",
+    distance: "1.8 km away",
+    connectionModes: ["In person", "Online"],
+    targetGroups: ["Child", "Adult", "Family"],
+    ageGroups: ["5–12 years", "13–18 years", "19–59 years"],
+    skills: [
+      "Create computer games",
+      "LEGO and construction",
+      "Build and invent things",
+      "Create apps",
+      "Make projects — e.g. create your own vacuum cleaner",
+      "Science projects",
+    ],
+    bio: "Passionate about empowering young minds to build and code. Specializes in LEGO robotics, game creation with Scratch/Python, and building real hardware inventions.",
+    maskedPhone: "+91 98•••• ••32",
+    maskedAddress: "Flat 304, ••••••• Enclave, 12th Main, Indiranagar",
+    fullPhone: "+91 98452 83932",
+    fullAddress: "Flat 304, Shanti Enclave, 12th Main, Indiranagar, Bengaluru 560038",
+  },
+  {
+    id: "nurturer-2",
+    name: "Dr. Meenakshi Sundaram",
+    title: "Retired Professor & Literature Mentor",
+    rating: 5.0,
+    reviewsCount: 52,
+    picture: "/find_opp/08_grandmother_reading.avif",
+    locality: "Jayanagar, Bengaluru",
+    pincode: "560011",
+    distance: "3.2 km away",
+    connectionModes: ["In person", "Online"],
+    targetGroups: ["Senior", "Child", "Adult"],
+    ageGroups: ["5–12 years", "13–18 years", "60+ years"],
+    skills: [
+      "Reading aloud to children or seniors",
+      "Reading books",
+      "Book clubs",
+      "Creative writing",
+      "Indoor games — chess, Ludo, snakes and ladders",
+      "Writing and publishing stories",
+    ],
+    bio: "Over 30 years teaching literature and creative writing. Loves reading aloud, discussing timeless stories, hosting warm book sessions, and playing chess with seniors and youngsters.",
+    maskedPhone: "+91 94•••• ••78",
+    maskedAddress: "Villa ••, 7th Block, Jayanagar",
+    fullPhone: "+91 94481 92878",
+    fullAddress: "Villa 22, 4th Cross, 7th Block, Jayanagar, Bengaluru 560011",
+  },
+  {
+    id: "nurturer-3",
+    name: "Vikramaditya Sengupta",
+    title: "FIDE Rated Chess Coach & Logic Puzzle Master",
+    rating: 4.9,
+    reviewsCount: 44,
+    picture: "/admin3.webp",
+    locality: "Koramangala, Bengaluru",
+    pincode: "560034",
+    distance: "2.4 km away",
+    connectionModes: ["In person", "Online"],
+    targetGroups: ["Child", "Senior", "Adult", "Family"],
+    ageGroups: ["5–12 years", "13–18 years", "60+ years"],
+    skills: [
+      "Indoor games — chess, Ludo, snakes and ladders",
+      "Mathematical and logic puzzles",
+      "Jigsaw puzzles — regular and 3D",
+      "Card games",
+      "Hands-on problem-solving and innovation",
+    ],
+    bio: "State-level chess coach and puzzle lover. Engages children in strategic thinking and keeps senior minds active and sharp with delightful brain-teasers and board games.",
+    maskedPhone: "+91 99•••• ••14",
+    maskedAddress: "No. ••, 1st Block, Near Wipro Park, Koramangala",
+    fullPhone: "+91 99003 44814",
+    fullAddress: "No. 45, 1st Block, Near Wipro Park, Koramangala, Bengaluru 560034",
+  },
+  {
+    id: "nurturer-4",
+    name: "Ananya Deshmukh",
+    title: "Fine Arts Practitioner & Clay Sculptor",
+    rating: 4.8,
+    reviewsCount: 29,
+    picture: "/admin2.jpg",
+    locality: "HSR Layout, Bengaluru",
+    pincode: "560102",
+    distance: "4.1 km away",
+    connectionModes: ["In person", "Online"],
+    targetGroups: ["Child", "Adult", "Family"],
+    ageGroups: ["5–12 years", "13–18 years", "19–59 years", "Mixed ages"],
+    skills: [
+      "Painting and drawing",
+      "Creative arts and crafts",
+      "Creative expression in any field",
+      "Theatre and drama",
+      "Dance",
+    ],
+    bio: "Passionate artist offering fun, therapeutic sessions in watercolor, sketching, DIY crafts, and stage expression. Loves bringing colors to people of all age groups.",
+    maskedPhone: "+91 97•••• ••60",
+    maskedAddress: "Apartment •••, Sector 2, HSR Layout",
+    fullPhone: "+91 97412 88160",
+    fullAddress: "Apartment 102, Sector 2, 19th Main, HSR Layout, Bengaluru 560102",
+  },
+  {
+    id: "nurturer-5",
+    name: "Col. Rajeshwar Verma (Retd.)",
+    title: "Science Tinkerer & Nature Discovery Guide",
+    rating: 5.0,
+    reviewsCount: 61,
+    picture: "/find_opp/01_senior_conversation.avif",
+    locality: "Whitefield, Bengaluru",
+    pincode: "560066",
+    distance: "5.5 km away",
+    connectionModes: ["In person"],
+    targetGroups: ["Child", "Senior", "Family"],
+    ageGroups: ["5–12 years", "13–18 years", "60+ years"],
+    skills: [
+      "Discover and learn",
+      "Conduct experiments",
+      "Explore nature and the world",
+      "Science projects",
+      "Make projects — e.g. create your own vacuum cleaner",
+      "Hands-on problem-solving and innovation",
+      "Explore electronic items",
+    ],
+    bio: "Ex-Army engineer with an infectious passion for science projects, bird watching, and building working mechanical gadgets like DIY vacuum cleaners, periscopes, and electric circuits.",
+    maskedPhone: "+91 96•••• ••49",
+    maskedAddress: "Bungalow ••, Palm Meadows, Whitefield",
+    fullPhone: "+91 96110 55849",
+    fullAddress: "Bungalow 18, Palm Meadows, Ramagondanahalli, Whitefield, Bengaluru 560066",
+  },
+  {
+    id: "nurturer-6",
+    name: "Kavita & Suresh Nair",
+    title: "Culinary Enthusiasts & Community Storytellers",
+    rating: 4.9,
+    reviewsCount: 33,
+    picture: "/find_opp/12_elderly_couple_walk_2.avif",
+    locality: "Malleshwaram, Bengaluru",
+    pincode: "560003",
+    distance: "3.9 km away",
+    connectionModes: ["In person"],
+    targetGroups: ["Senior", "Family", "Child"],
+    ageGroups: ["5–12 years", "60+ years", "Mixed ages"],
+    skills: [
+      "Food and cooking activities",
+      "Reading aloud to children or seniors",
+      "Card games",
+      "Outdoor sports — badminton, tennis, swimming",
+      "Writing and publishing stories",
+    ],
+    bio: "Active senior couple who enjoy cooking regional delicacies with families, sharing heartwarming folklore, tending home gardens, and taking walks with fellow elders.",
+    maskedPhone: "+91 94•••• ••90",
+    maskedAddress: "#••, Margosa Road, Malleshwaram",
+    fullPhone: "+91 94480 77190",
+    fullAddress: "#112, 8th Cross, Margosa Road, Malleshwaram, Bengaluru 560003",
+  },
+];
 
 export default function FindHelp() {
   const navigate = useNavigate();
+  const resultsRef = useRef(null);
 
-  const handleCardClick = (title, category) => {
-    navigate("/caretakers", {
+  // ─── Filter States ─────────────────────────────────────────────────────────
+  const [supportFor, setSupportFor] = useState("Child");
+  const [ageGroup, setAgeGroup] = useState("5–12 years");
+  const [selectedActivities, setSelectedActivities] = useState([
+    "Indoor games — chess, Ludo, snakes and ladders",
+    "LEGO and construction",
+  ]);
+  const [expandedCategory, setExpandedCategory] = useState("games-puzzles");
+  const [customExplorationText, setCustomExplorationText] = useState("");
+  const [connectionMode, setConnectionMode] = useState("Either — online or in person");
+  const [frequency, setFrequency] = useState("Regular engagement");
+  const [doTogether, setDoTogether] = useState(true);
+  const [locality, setLocality] = useState("");
+  const [activeCategoryFilter, setActiveCategoryFilter] = useState("All");
+
+  // ─── Interactive UI States ─────────────────────────────────────────────────
+  const [unlockedNurturers, setUnlockedNurturers] = useState(new Set());
+  const [unlockModalNurturer, setUnlockModalNurturer] = useState(null);
+  const [isProcessingPayment, setIsProcessingPayment] = useState(false);
+  const [activeChatNurturer, setActiveChatNurturer] = useState(null);
+  const [chatInput, setChatInput] = useState("");
+  const [copiedId, setCopiedId] = useState(null);
+  const [chatMessages, setChatMessages] = useState({});
+
+  // Toggle activity checkbox
+  const toggleActivity = (activity) => {
+    setSelectedActivities((prev) => {
+      if (prev.includes(activity)) {
+        return prev.filter((a) => a !== activity);
+      } else {
+        return [...prev, activity];
+      }
+    });
+  };
+
+  // Toggle category picture / accordion click
+  const handleCategoryPictureClick = (categoryId) => {
+    if (expandedCategory === categoryId) {
+      setExpandedCategory(null);
+    } else {
+      setExpandedCategory(categoryId);
+    }
+  };
+
+  // Select all activities in a category
+  const selectAllInCategory = (category) => {
+    const allActivities = category.activities;
+    setSelectedActivities((prev) => {
+      const set = new Set([...prev, ...allActivities]);
+      return Array.from(set);
+    });
+  };
+
+  // Clear all activities in a category
+  const clearCategoryActivities = (category) => {
+    const allActivities = new Set(category.activities);
+    setSelectedActivities((prev) => prev.filter((a) => !allActivities.has(a)));
+  };
+
+  // Remove a single activity chip
+  const removeActivity = (activity) => {
+    setSelectedActivities((prev) => prev.filter((a) => a !== activity));
+  };
+
+  // Navigate to results page with selected values
+  const handleFindMyMatch = () => {
+    navigate("/matches", {
       state: {
-        searchCriteria: title,
-        category: category,
-        role: "Care Receiver",
+        mode: "find-care",
+        supportFor,
+        ageGroup,
+        selectedActivities,
+        connectionMode,
+        frequency,
+        doTogether,
+        locality,
       },
     });
   };
 
+  // Filter matched nurturers
+  const matchedNurturers = mockNurturers.filter((nurturer) => {
+    // Target group filter
+    const matchesTarget =
+      !supportFor || nurturer.targetGroups.includes(supportFor) || nurturer.targetGroups.includes("Family");
+
+    // Mode filter
+    const matchesMode =
+      connectionMode === "Either — online or in person" ||
+      nurturer.connectionModes.includes(connectionMode);
+
+    // Locality filter
+    const matchesLocality =
+      !locality.trim() ||
+      nurturer.locality.toLowerCase().includes(locality.trim().toLowerCase()) ||
+      nurturer.pincode.includes(locality.trim());
+
+    // Skills match calculation
+    const hasMatchingSkill =
+      selectedActivities.length === 0 ||
+      nurturer.skills.some((skill) => selectedActivities.includes(skill));
+
+    return matchesTarget && matchesMode && matchesLocality && hasMatchingSkill;
+  });
+
+  // Handle ₹20 Unlock Modal
+  const handleOpenUnlockModal = (nurturer) => {
+    setUnlockModalNurturer(nurturer);
+  };
+
+  const handleConfirmUnlock = () => {
+    if (!unlockModalNurturer) return;
+    setIsProcessingPayment(true);
+    setTimeout(() => {
+      setUnlockedNurturers((prev) => new Set([...prev, unlockModalNurturer.id]));
+      setIsProcessingPayment(false);
+      setUnlockModalNurturer(null);
+    }, 900);
+  };
+
+  // Handle Chat
+  const handleOpenChat = (nurturer) => {
+    setActiveChatNurturer(nurturer);
+    if (!chatMessages[nurturer.id]) {
+      const initialMessage = {
+        sender: "nurturer",
+        text: `Hello! I would love to connect and share activities with you or your family. I specialize in ${nurturer.skills.slice(0, 2).join(" and ")}. How can I help?`,
+        time: "Just now",
+      };
+      setChatMessages((prev) => ({
+        ...prev,
+        [nurturer.id]: [initialMessage],
+      }));
+    }
+  };
+
+  const handleSendMessage = () => {
+    if (!chatInput.trim() || !activeChatNurturer) return;
+    const userMsg = {
+      sender: "user",
+      text: chatInput.trim(),
+      time: "Just now",
+    };
+    const nurturerId = activeChatNurturer.id;
+
+    setChatMessages((prev) => ({
+      ...prev,
+      [nurturerId]: [...(prev[nurturerId] || []), userMsg],
+    }));
+    setChatInput("");
+
+    // Simulated reply
+    setTimeout(() => {
+      const reply = {
+        sender: "nurturer",
+        text: `Thank you for sharing! That sounds like a wonderful plan. I am available for ${connectionMode.toLowerCase()} sessions. Feel free to unlock my contact details so we can speak directly!`,
+        time: "Just now",
+      };
+      setChatMessages((prev) => ({
+        ...prev,
+        [nurturerId]: [...(prev[nurturerId] || []), reply],
+      }));
+    }, 1200);
+  };
+
+  const copyToClipboard = (text, id) => {
+    navigator.clipboard.writeText(text);
+    setCopiedId(id);
+    setTimeout(() => setCopiedId(null), 2000);
+  };
+
   return (
-    <div className="flex flex-col min-h-screen font-sans text-slate-800 antialiased overflow-x-hidden">
-      <Navbar />
+    <DiscoveryPageShell>
+      {/* ══════════════════════════════════════════════════════════════
+          HERO HEADER & VALUE BANNER
+          ══════════════════════════════════════════════════════════════ */}
+      <DiscoveryHero
+        badgeText="CareNearn • Identify Your Need"
+        title="What would you like to explore?"
+        description={
+          <>
+            Choose the activities or skills you are looking for. You can select more than one.{" "}
+            <span className="text-[#E8436E] font-semibold">
+              (Hit the picture of any category to open and select activities)
+            </span>
+          </>
+        }
+        calloutCards={[
+          {
+            accent: "teal",
+            icon: <FaComments />,
+            title: "Chat & Connect Seamlessly",
+            description:
+              "Connect directly via chat to know which Nurturer is the best fit for your requirement.",
+          },
+          {
+            accent: "rose",
+            icon: <FaShieldAlt />,
+            title: "Protected Contact Privacy",
+            description:
+              "Phone numbers and exact addresses are hidden. Care seekers can unlock verified direct details for a nominal ₹20/-.",
+          },
+        ]}
+      />
 
-      <main className="flex-grow max-w-7xl mx-auto px-4 sm:px-8 lg:px-14 py-4 sm:py-6 w-full space-y-6">
-
-        {/* ══════════════════════════════════════════════════════════════
-            HERO SECTION
-            ══════════════════════════════════════════════════════════════ */}
-        <section className="relative isolate overflow-hidden rounded-[2rem] min-h-[250px] bg-gradient-to-r from-[#FFF7F3] via-[#FFF9F4] to-[#FFF0F2]">
-          {/* Warm, softly blended background accents */}
-          <div className="absolute -left-16 top-8 h-52 w-52 rounded-full bg-[#FFE3DA]/70 blur-3xl pointer-events-none" />
-          <div className="absolute right-[-3rem] top-[-4rem] h-64 w-64 rounded-full bg-[#F9DCE4]/75 blur-3xl pointer-events-none" />
-          <div className="absolute bottom-[-5rem] left-[35%] h-52 w-72 rounded-full bg-[#FCE9D5]/70 blur-3xl pointer-events-none" />
-
-          {/* The photo fades into the warm background instead of sitting in a separate card */}
-          <div className="absolute inset-y-0 left-[35%] right-[30%] hidden lg:block pointer-events-none">
-            <img
-              src="/find_opp/07_learning_together.avif"
-              alt="Mother and daughter sharing a warm loving moment"
-              className="h-full w-full object-cover object-center"
-              style={{
-                WebkitMaskImage: "linear-gradient(to right, transparent 0%, black 14%, black 78%, transparent 100%)",
-                maskImage: "linear-gradient(to right, transparent 0%, black 14%, black 78%, transparent 100%)",
-                opacity: 0.98,
-              }}
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#FFF8F4]/30 via-transparent to-[#FFF8F4]/10" />
-          </div>
-
-          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 items-center gap-6 lg:gap-4 px-6 py-8 sm:px-8 sm:py-10 lg:px-8 lg:py-9 min-h-[330px] sm:min-h-[360px] lg:min-h-[390px]">
-            {/* Headline and CTA */}
-            {/* <div className="lg:col-span-5 flex flex-col items-start">
-                      <span className="text-[#E8436E] font-extrabold tracking-[0.2em] text-[11px] uppercase mb-2">
-                        FIND CARE
-                      </span>
-                      <h1 className="font-serif-display text-3xl sm:text-4xl lg:text-[40px] font-bold text-[#112540] leading-[1.12] tracking-tight max-w-[470px]">
-                        Find the right person to support, engage and care for someone you love.
-                      </h1>
-                      <p className="text-slate-600 text-xs sm:text-sm leading-relaxed mt-3 max-w-md">
-                        From everyday support to meaningful companionship, find someone whose time, skills and interests match your family's needs.
-                      </p>
-                      <button
-                        onClick={() => {
-                          const el = document.getElementById("sec-children");
-                          if (el) el.scrollIntoView({ behavior: "smooth" });
-                        }}
-                        className="mt-5 inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#E8436E] hover:bg-[#d4335c] active:scale-95 text-white font-bold text-xs sm:text-sm shadow-lg shadow-rose-500/20 transition-all cursor-pointer"
-                      >
-                        <span>Explore Care Options</span>
-                        <FaArrowRight className="text-[11px]" />
-                      </button>
-                    </div> */}
-
-            {/* Headline and CTA */}
-            <div className="lg:col-span-5 flex flex-col items-start">
-              <span className="mb-1.5 text-[12px] font-bold uppercase tracking-[0.22em] text-[#F04470]">
-                FIND CARE
-              </span>
-
-              <h1 className="max-w-[390px] font-serif-display text-[28px] sm:text-[32px] lg:text-[34px] font-bold leading-[1.1] tracking-[-0.035em] text-[#173653]">
-                Find the right person to
-                <br />
-                support, engage and care
-                <br />
-                for someone you love.
-              </h1>
-
-              <p className="mt-3 max-w-[390px] text-[14px] leading-[1.45] font-normal text-[#64839A]">
-                From everyday support to meaningful companionship,
-                find someone whose time, skills and interests match
-                your family's needs.
-              </p>
-
+      {/* ══════════════════════════════════════════════════════════════
+          STEP 1: WHO IS THIS SUPPORT FOR? & AGE GROUP
+          ══════════════════════════════════════════════════════════════ */}
+      <DiscoveryStepCard
+        stepNumber={1}
+        badgeVariant="rose"
+        title="Who is this support for?"
+        subtitle="Select the target recipient and the corresponding age group."
+      >
+        {/* Support Target Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          {supportTargetOptions.map((opt) => {
+            const isSelected = supportFor === opt.id;
+            return (
               <button
-                onClick={() => {
-                  const el = document.getElementById("sec-children");
-                  if (el) el.scrollIntoView({ behavior: "smooth" });
-                }}
-                className="mt-3 inline-flex items-center gap-2 rounded-full bg-[#F04470] px-6 py-2 text-[12px] font-semibold text-white transition-colors hover:bg-[#D93460]"
+                key={opt.id}
+                type="button"
+                onClick={() => setSupportFor(opt.id)}
+                className={`flex flex-col text-left p-4 rounded-2xl border transition-all duration-200 cursor-pointer ${
+                  isSelected
+                    ? `${opt.activeColor} shadow-sm -translate-y-0.5`
+                    : opt.color
+                } hover:shadow-xs hover:-translate-y-0.5`}
               >
-                <span>Explore Care Options</span>
-                <FaArrowRight className="text-[10px]" />
-              </button>
-            </div>
-
-            {/* Mobile photo stays in flow; desktop uses the softly faded background photo */}
-            <div className="lg:col-span-4 lg:hidden">
-              <div className="overflow-hidden rounded-[2rem]">
-                <img
-                  src="/find_opp/07_learning_together.avif"
-                  alt="Mother and daughter sharing a warm loving moment"
-                  className="w-full max-h-[260px] object-cover object-center"
-                />
-              </div>
-            </div>
-
-            {/* Tagline and supporting copy */}
-            <div className="lg:col-span-3 lg:col-start-10 flex flex-col items-center justify-center text-center">
-              {/* Script heading */}
-              <div
-                className="text-left text-[#2F4A63] text-[32px] font-medium leading-[1.12] tracking-[0.01em]"
-                style={{
-                  fontFamily: "'Caveat', 'Segoe Script', cursive",
-                  transform: "rotate(-5deg)",
-                  transformOrigin: "center",
-                }}
-              >
-                <p>Care.</p>
-                <p className="pl-2">Connect.</p>
-                <p className="pl-4">Contribute.</p>
-
-                {/* Outlined heart, nudged right like the image */}
-                <div className="mt-1 mb-4 ml-14 text-[#F2557A]">
-                  <svg
-                    width="34"
-                    height="32"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M12 20.5C6 16 3 12.8 3 9.2 3 6.6 5 4.6 7.5 4.6c1.8 0 3.5 1 4.5 2.6 1-1.6 2.7-2.6 4.5-2.6C19 4.6 21 6.6 21 9.2c0 3.6-3 6.8-9 11.3z" />
-                  </svg>
+                <div className="flex items-center justify-between w-full mb-2.5">
+                  <span className="p-2.5 rounded-xl bg-white/90 shadow-2xs">
+                    {opt.icon}
+                  </span>
+                  {isSelected && (
+                    <span className="w-5 h-5 rounded-full bg-[#112540] text-white flex items-center justify-center text-[10px] shadow-2xs">
+                      <FaCheck />
+                    </span>
+                  )}
                 </div>
+                <h3 className="font-bold text-sm sm:text-base text-[#112540]">
+                  {opt.title}
+                </h3>
+                <p className="text-xs text-slate-600 mt-1 leading-snug">
+                  {opt.subtitle}
+                </p>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Age Group Selector */}
+        <div className="pt-2">
+          <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-[0.15em] mb-3">
+            Age Group
+          </label>
+          <div className="flex flex-wrap gap-2">
+            {ageGroupOptions.map((age) => {
+              const isSelected = ageGroup === age;
+              return (
+                <button
+                  key={age}
+                  type="button"
+                  onClick={() => setAgeGroup(age)}
+                  className={`px-4 py-2 rounded-full text-xs font-semibold transition-all duration-200 cursor-pointer border ${
+                    isSelected
+                      ? "bg-[#E8436E] text-white border-[#E8436E] shadow-sm shadow-rose-500/25"
+                      : "bg-slate-50/80 text-slate-700 border-slate-200/80 hover:bg-rose-50 hover:border-rose-200 hover:text-[#E8436E]"
+                  }`}
+                >
+                  {age}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </DiscoveryStepCard>
+
+      {/* ══════════════════════════════════════════════════════════════
+          STEP 2: SELECT THE SKILLS AND ACTIVITIES YOU WANT
+          (5 Main Skill Groups with Hit the Picture Interaction)
+          ══════════════════════════════════════════════════════════════ */}
+      <DiscoveryStepCard
+        stepNumber={2}
+        badgeVariant="rose"
+        title="Select the skills and activities you want"
+        subtitle="Open each category and tick as many activities as you need. Hit the picture to expand."
+        rightBadge={
+          <span className="text-xs font-bold px-3.5 py-1.5 rounded-full bg-rose-50 text-[#E8436E] border border-rose-200/80">
+            {selectedActivities.length} activities chosen
+          </span>
+        }
+      >
+        <SkillCategoryGrid
+          categories={skillCategories}
+          expandedCategory={expandedCategory}
+          onCategoryClick={handleCategoryPictureClick}
+          selectedItems={selectedActivities}
+          onToggleItem={toggleActivity}
+          onSelectAll={selectAllInCategory}
+          onClearCategory={clearCategoryActivities}
+          customInputConfig={{
+            categoryId: "discovery-experiments",
+            triggerActivity: "Something else you would like to explore",
+            value: customExplorationText,
+            onChange: setCustomExplorationText,
+            placeholder: "Tell us what project or topic...",
+          }}
+        />
+      </DiscoveryStepCard>
+
+      {/* ══════════════════════════════════════════════════════════════
+          STEP 3, 4 & 5: CONNECTION MODE, FREQUENCY & LOCALITY
+          ══════════════════════════════════════════════════════════════ */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <DiscoveryStepCard
+          stepNumber={3}
+          badgeVariant="teal"
+          title="How would you like to connect?"
+          className="lg:col-span-4 flex flex-col justify-between"
+        >
+          <div className="space-y-2.5">
+            {connectionModes.map((mode) => {
+              const isSelected = connectionMode === mode.id;
+              return (
+                <button
+                  key={mode.id}
+                  type="button"
+                  onClick={() => setConnectionMode(mode.id)}
+                  className={`w-full text-left p-3.5 rounded-2xl border transition-all duration-200 cursor-pointer flex items-center justify-between ${
+                    isSelected
+                      ? "bg-[#edf7f6] border-teal-400 text-teal-950 font-bold ring-2 ring-teal-200/80"
+                      : "bg-slate-50/80 border-slate-200/80 text-slate-700 hover:bg-slate-100/80"
+                  }`}
+                >
+                  <div>
+                    <p className="text-xs sm:text-sm font-semibold">{mode.title}</p>
+                    <p className="text-[11px] text-slate-500 font-normal leading-snug mt-0.5">
+                      {mode.desc}
+                    </p>
+                  </div>
+                  {isSelected && (
+                    <span className="w-5 h-5 rounded-full bg-teal-600 text-white flex items-center justify-center text-[10px] shrink-0">
+                      <FaCheck />
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </DiscoveryStepCard>
+
+        <DiscoveryStepCard
+          stepNumber={4}
+          badgeVariant="rose"
+          title="How often?"
+          className="lg:col-span-4 flex flex-col justify-between"
+        >
+          <div className="space-y-2">
+            {frequencyOptions.map((freq) => {
+              const isSelected = frequency === freq;
+              return (
+                <button
+                  key={freq}
+                  type="button"
+                  onClick={() => setFrequency(freq)}
+                  className={`w-full text-left p-3 rounded-2xl border text-xs sm:text-sm transition-all duration-200 cursor-pointer flex items-center justify-between ${
+                    isSelected
+                      ? "bg-rose-50/80 border-rose-400 text-[#112540] font-bold ring-2 ring-rose-200/80"
+                      : "bg-slate-50/80 border-slate-200/80 text-slate-700 hover:bg-slate-100/80"
+                  }`}
+                >
+                  <span>{freq}</span>
+                  {isSelected && (
+                    <span className="w-4 h-4 rounded-full bg-[#E8436E] text-white flex items-center justify-center text-[9px] shrink-0">
+                      <FaCheck />
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="pt-3.5 border-t border-slate-100">
+            <label className="flex items-center gap-2.5 p-3 rounded-2xl bg-[#fdf2ee]/70 border border-rose-100 cursor-pointer hover:bg-[#fdf2ee] transition-colors">
+              <input
+                type="checkbox"
+                checked={doTogether}
+                onChange={(e) => setDoTogether(e.target.checked)}
+                className="w-4 h-4 rounded text-[#E8436E] focus:ring-rose-500 accent-[#E8436E] cursor-pointer"
+              />
+              <span className="text-xs sm:text-sm font-medium text-slate-800 leading-snug">
+                I want someone to do this activity with me
+              </span>
+            </label>
+          </div>
+        </DiscoveryStepCard>
+
+        <DiscoveryStepCard
+          stepNumber={5}
+          badgeVariant="navy"
+          title="Locality or PIN Code"
+          subtitle="For in-person matching"
+          className="lg:col-span-4 flex flex-col justify-between"
+        >
+          <div className="space-y-3">
+            <div className="relative">
+              <FaMapMarkerAlt className="absolute left-3.5 top-1/2 -translate-y-1/2 text-rose-400 text-sm" />
+              <input
+                type="text"
+                value={locality}
+                onChange={(e) => setLocality(e.target.value)}
+                placeholder="E.g. Indiranagar, 560038, Koramangala..."
+                className="w-full pl-9 pr-3 py-2.5 text-xs sm:text-sm rounded-2xl border border-slate-200 bg-slate-50/80 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-400 focus:border-transparent transition-all"
+              />
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
+              <span className="text-[11px] text-slate-400 font-medium">
+                Quick suggestions:
+              </span>
+              {["Indiranagar", "Koramangala", "Jayanagar", "Whitefield"].map((loc) => (
+                <button
+                  key={loc}
+                  type="button"
+                  onClick={() => setLocality(loc)}
+                  className="text-[11px] px-2.5 py-0.5 rounded-full bg-slate-100 hover:bg-rose-50 hover:text-[#E8436E] text-slate-700 transition-colors cursor-pointer"
+                >
+                  {loc}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="p-3.5 rounded-2xl bg-[#edf7f6] border border-teal-100 text-[11px] text-teal-900 leading-snug">
+            📍 Online connections work across any location. In-person connections prioritize nearest active Care Nurturers.
+          </div>
+        </DiscoveryStepCard>
+      </div>
+
+      {/* ══════════════════════════════════════════════════════════════
+          YOUR CARENEARN MATCH BAR & CTA
+          ══════════════════════════════════════════════════════════════ */}
+      <DiscoveryCtaBar
+        badgeText="Your CareNearn match"
+        title="Ready to find suitable Care Nurturers?"
+        description="CareNearn will look for a suitable Nurturer or activity partner based on your selected interests, age group, availability and location."
+        ctaLabel="Find My Match"
+        ctaIcon={<FaSearch className="text-sm group-hover:scale-110 transition-transform" />}
+        onCtaClick={handleFindMyMatch}
+        selectedLabel="Selected activities"
+        selectedItems={selectedActivities}
+        emptyMessage="No specific activities chosen yet. (All skills will be matched)"
+        onRemoveItem={removeActivity}
+      />
+
+      {/* ══════════════════════════════════════════════════════════════
+          THE IMPORTANT MATCHING PRINCIPLE (FEATURE SECTION)
+          ══════════════════════════════════════════════════════════════ */}
+      <DiscoveryPhilosophyBanner
+        badgeText="The Important Matching Principle"
+        title="A care seeker chooses what they want to experience; a Nurturer registers what they can offer."
+        subtitle="CareNearn compares both sets of filters to find a suitable match across generations and interests."
+      >
+        {/* 3 Real Matching Scenarios */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="bg-white/95 rounded-2xl p-5 border border-rose-100/80 shadow-xs hover:shadow-md transition-all space-y-2.5">
+            <div className="w-10 h-10 rounded-xl bg-amber-100/80 text-amber-700 flex items-center justify-center text-lg">
+              <MdPrecisionManufacturing />
+            </div>
+            <h4 className="font-bold text-sm text-[#112540]">
+              LEGO & Construction
+            </h4>
+            <p className="text-xs text-slate-600 leading-relaxed">
+              A child interested in LEGO and building projects can connect with a Nurturer who enjoys construction and invention.
+            </p>
+          </div>
+
+          <div className="bg-white/95 rounded-2xl p-5 border border-rose-100/80 shadow-xs hover:shadow-md transition-all space-y-2.5">
+            <div className="w-10 h-10 rounded-xl bg-purple-100/80 text-purple-700 flex items-center justify-center text-lg">
+              <IoExtensionPuzzle />
+            </div>
+            <h4 className="font-bold text-sm text-[#112540]">
+              Chess, Reading & Reminiscing
+            </h4>
+            <p className="text-xs text-slate-600 leading-relaxed">
+              A senior who enjoys chess and reading can connect with someone who shares those interests for rich, joyful companionship.
+            </p>
+          </div>
+
+          <div className="bg-white/95 rounded-2xl p-5 border border-rose-100/80 shadow-xs hover:shadow-md transition-all space-y-2.5">
+            <div className="w-10 h-10 rounded-xl bg-teal-100/80 text-teal-700 flex items-center justify-center text-lg">
+              <MdOutlineScience />
+            </div>
+            <h4 className="font-bold text-sm text-[#112540]">
+              Computer Games & Coding
+            </h4>
+            <p className="text-xs text-slate-600 leading-relaxed">
+              A child who wants to create a computer game or app can connect with a skilled Nurturer who can guide their project.
+            </p>
+          </div>
+        </div>
+
+        {/* Cross-Generational Note */}
+        <div className="p-4 sm:p-5 rounded-2xl bg-white/90 border border-rose-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs sm:text-sm text-slate-700">
+          <p className="leading-relaxed">
+            <strong className="text-[#E8436E]">Not restricted to children:</strong> Jigsaw puzzles, reading aloud, book clubs, cooking, music and discovery activities connect people across generations.
+          </p>
+          <button
+            onClick={() => navigate("/about-us")}
+            className="inline-flex items-center gap-1.5 font-bold text-[#E8436E] hover:text-rose-700 shrink-0 cursor-pointer"
+          >
+            <span>Learn our vision</span>
+            <FaArrowRight className="text-xs" />
+          </button>
+        </div>
+      </DiscoveryPhilosophyBanner>
+
+      {/* ══════════════════════════════════════════════════════════════
+          MODAL: UNLOCK CONTACT DETAILS (₹20 PAYMENT SIMULATION)
+          ══════════════════════════════════════════════════════════════ */}
+      {unlockModalNurturer && (
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fadeIn">
+          <div className="bg-white rounded-[28px] w-full max-w-md p-6 sm:p-7 shadow-2xl border border-rose-100 space-y-5 relative">
+            <button
+              type="button"
+              onClick={() => setUnlockModalNurturer(null)}
+              className="absolute top-5 right-5 w-8 h-8 rounded-full bg-slate-100 hover:bg-rose-50 hover:text-[#E8436E] text-slate-600 flex items-center justify-center cursor-pointer transition-colors"
+            >
+              <FaTimes className="text-xs" />
+            </button>
+
+            <div className="text-center space-y-2">
+              <div className="w-14 h-14 rounded-2xl bg-rose-50 text-[#E8436E] border border-rose-100 flex items-center justify-center text-2xl mx-auto shadow-2xs">
+                <FaLock />
               </div>
+              <h3 className="font-serif-display text-xl font-bold text-[#112540]">
+                Unlock Direct Contact Details
+              </h3>
+              <p className="text-xs text-slate-600 leading-snug">
+                Get direct phone number and exact address for{" "}
+                <span className="font-bold text-[#112540]">
+                  {unlockModalNurturer.name}
+                </span>
+                .
+              </p>
+            </div>
 
+            <div className="p-4 rounded-2xl bg-[#FAF7F5] border border-rose-100 space-y-2 text-xs">
+              <div className="flex justify-between text-slate-600">
+                <span>Nurturer Verification & Privacy:</span>
+                <span className="font-semibold text-[#112540]">Verified ID</span>
+              </div>
+              <div className="flex justify-between text-slate-600">
+                <span>Direct Calling & Location Access:</span>
+                <span className="font-semibold text-emerald-600">Lifetime</span>
+              </div>
+              <div className="pt-2 border-t border-rose-200/70 flex justify-between text-sm font-bold text-[#112540]">
+                <span>Amount Payable:</span>
+                <span className="text-[#E8436E]">₹20.00</span>
+              </div>
+            </div>
 
-              {/* Paragraph */}
-              <p
-                className="text-sm leading-[1.6] font-medium text-[#3F5F7A]"
-                style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+            <div className="space-y-2">
+              <button
+                type="button"
+                disabled={isProcessingPayment}
+                onClick={handleConfirmUnlock}
+                className="w-full py-3 rounded-full bg-gradient-to-r from-[#E8436E] to-rose-500 hover:from-[#d6335d] hover:to-rose-600 text-white font-bold text-sm transition-all shadow-md shadow-rose-500/25 cursor-pointer disabled:opacity-60 flex items-center justify-center gap-2"
               >
-                <span className="font-semibold">CareNearn</span> brings people together
-                <br />
-                to make everyday life more
-                <br />
-                caring, connected and meaningful.
+                {isProcessingPayment ? (
+                  <span>Processing secure payment...</span>
+                ) : (
+                  <span>Pay ₹20 & Reveal Contact</span>
+                )}
+              </button>
+              <p className="text-[11px] text-center text-slate-400">
+                🔒 Protected by 256-bit CareNearn Privacy Protocol
               </p>
             </div>
           </div>
-        </section>
+        </div>
+      )}
 
-        {/* ══════════════════════════════════════════════════════════════
-            SECTION 1: FOR CHILDREN
-            ══════════════════════════════════════════════════════════════ */}
-        <section
-          id="sec-children"
-          className="bg-[#EFF7FC] border border-[#DCEBF6] rounded-3xl px-5 py-3 shadow-xs"
-        >
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-
-            {/* Sidebar */}
-            <div className="lg:col-span-3 flex flex-col justify-between py-1">
-              <div>
-                <div className="w-11 h-11 rounded-full bg-[#DCEBF6] text-[#2C7DA0] flex items-center justify-center text-2xl mb-3 shadow-2xs">
-                  <LuBaby />
-                </div>
-                <h2 className="text-xl sm:text-2xl font-bold text-[#112540] leading-tight">
-                  For Children
-                </h2>
-                <p className="text-xs text-slate-500 leading-relaxed mt-1.5 max-w-[220px]">
-                  Play, learn and grow with the right support and companionship.
-                </p>
-              </div>
-
-              <div className="pt-4">
-                <button
-                  onClick={() => navigate("/caretakers", { state: { category: "Child Education" } })}
-                  className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#DCEBF6] hover:bg-[#c9e1f2] text-[#2C7DA0] font-bold text-xs transition-all cursor-pointer shadow-2xs"
-                >
-                  <span>Explore all</span>
-                  <FaArrowRight className="text-[10px]" />
-                </button>
-              </div>
-            </div>
-
-            {/* 5 Service Cards */}
-            <div className="lg:col-span-9 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
-              {childrenCards.map((card) => (
-                <ServiceCard
-                  key={card.title}
-                  {...card}
-                  onClick={() => handleCardClick(card.title, card.category)}
-                />
-              ))}
-            </div>
-
-          </div>
-        </section>
-
-        {/* ══════════════════════════════════════════════════════════════
-            SECTION 2: FOR SENIORS
-            ══════════════════════════════════════════════════════════════ */}
-        <section
-          id="sec-seniors"
-          className="bg-[#F6F2FB] border border-[#E9E1F5] rounded-3xl px-5 py-3 shadow-xs"
-        >
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-stretch">
-
-            {/* Sidebar */}
-            <div className="lg:col-span-3 flex flex-col justify-between py-1">
-              <div>
-                <div className="w-11 h-11 rounded-full bg-[#E9E1F5] text-[#7B4BA6] flex items-center justify-center text-2xl mb-3 shadow-2xs">
-                  <MdElderly />
-                </div>
-                <h2 className="text-xl sm:text-2xl font-bold text-[#112540] leading-tight">
-                  For Seniors
-                </h2>
-                <p className="text-xs text-slate-500 leading-relaxed mt-1.5 max-w-[220px]">
-                  Companionship, care and support for a fuller, happier life.
-                </p>
-              </div>
-
-              <div className="pt-4">
-                <button
-                  onClick={() => navigate("/caretakers", { state: { category: "Senior Care" } })}
-                  className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#E9E1F5] hover:bg-[#dbcef0] text-[#7B4BA6] font-bold text-xs transition-all cursor-pointer shadow-2xs"
-                >
-                  <span>Explore all</span>
-                  <FaArrowRight className="text-[10px]" />
-                </button>
-              </div>
-            </div>
-
-            {/* 5 Service Cards */}
-            <div className="lg:col-span-9 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
-              {seniorsCards.map((card) => (
-                <ServiceCard
-                  key={card.title}
-                  {...card}
-                  onClick={() => handleCardClick(card.title, card.category)}
-                />
-              ))}
-            </div>
-
-          </div>
-        </section>
-
-        {/* ══════════════════════════════════════════════════════════════
-            SECTION 3: FOR EVERYONE + FIND OPPORTUNITIES PROMO CARD
-            ══════════════════════════════════════════════════════════════ */}
-        <section
-          id="sec-everyone"
-          className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-stretch"
-        >
-          {/* Left Part: For Everyone Container (7 cols) */}
-          <div className="lg:col-span-7 bg-[#EBF7F2] border border-[#D5EDE3] rounded-3xl px-5 py-3 shadow-xs flex flex-col justify-between">
-            <div className="flex flex-col sm:flex-row gap-5 items-start sm:items-center justify-between pb-4 border-b border-[#D5EDE3]/80">
+      {/* ══════════════════════════════════════════════════════════════
+          MODAL / DRAWER: CHAT WITH NURTURER
+          ══════════════════════════════════════════════════════════════ */}
+      {activeChatNurturer && (
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fadeIn">
+          <div className="bg-white rounded-[28px] w-full max-w-lg h-[550px] shadow-2xl border border-rose-100 flex flex-col overflow-hidden relative">
+            {/* Chat Header */}
+            <div className="bg-[#112540] text-white p-4 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-full bg-[#D5EDE3] text-[#227B5E] flex items-center justify-center text-xl shadow-2xs">
-                  <FaUserFriends />
-                </div>
+                <img
+                  src={activeChatNurturer.picture}
+                  alt={activeChatNurturer.name}
+                  className="w-10 h-10 rounded-full object-cover border border-white/40"
+                />
                 <div>
-                  <h2 className="text-xl sm:text-2xl font-bold text-[#112540] leading-tight">
-                    For Everyone
-                  </h2>
-                  <p className="text-xs text-slate-500 leading-snug mt-0.5">
-                    Meaningful activities that bring people together.
+                  <h4 className="text-sm font-bold leading-tight">
+                    {activeChatNurturer.name}
+                  </h4>
+                  <p className="text-[11px] text-emerald-400 flex items-center gap-1">
+                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                    <span>Online now • Care Nurturer</span>
                   </p>
                 </div>
               </div>
 
               <button
-                onClick={() => navigate("/caretakers", { state: { category: "Activities" } })}
-                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#D5EDE3] hover:bg-[#c2e4d7] text-[#227B5E] font-bold text-xs transition-all cursor-pointer shadow-2xs"
+                type="button"
+                onClick={() => setActiveChatNurturer(null)}
+                className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer"
               >
-                <span>Explore all</span>
-                <FaArrowRight className="text-[10px]" />
+                <FaTimes className="text-xs" />
               </button>
             </div>
 
-            {/* 4 Activity Cards */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4">
-              {everyoneCards.map((card) => (
-                <ActivityCard
-                  key={card.title}
-                  {...card}
-                  onClick={() => handleCardClick(card.title, card.category)}
-                />
+            {/* Chat Body */}
+            <div className="flex-1 p-4 overflow-y-auto bg-[#FAF7F5] space-y-3 text-xs">
+              <div className="text-center">
+                <span className="text-[10px] px-3 py-1 rounded-full bg-rose-100/70 text-[#E8436E] font-medium">
+                  Chatting regarding {supportFor} support & selected activities
+                </span>
+              </div>
+
+              {(chatMessages[activeChatNurturer.id] || []).map((msg, idx) => (
+                <div
+                  key={idx}
+                  className={`flex ${msg.sender === "user" ? "justify-end" : "justify-start"}`}
+                >
+                  <div
+                    className={`max-w-[80%] p-3 rounded-2xl ${msg.sender === "user"
+                        ? "bg-gradient-to-r from-[#E8436E] to-rose-500 text-white rounded-tr-xs"
+                        : "bg-white text-slate-800 rounded-tl-xs border border-rose-100 shadow-2xs"
+                      }`}
+                  >
+                    <p className="leading-relaxed">{msg.text}</p>
+                    <span
+                      className={`text-[9px] block text-right mt-1 ${msg.sender === "user" ? "text-rose-100" : "text-slate-400"
+                        }`}
+                    >
+                      {msg.time}
+                    </span>
+                  </div>
+                </div>
               ))}
             </div>
-          </div>
 
-          {/* Right Part: Find Opportunities Highlight Card (5 cols) */}
-          <div className="lg:col-span-5 bg-[#FFF6EE] border border-[#FEE3D0] rounded-3xl px-5 py-3 shadow-xs flex flex-col justify-between relative overflow-hidden">
-            <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
-              {/* Text & CTA */}
-              <div className="sm:col-span-7 flex flex-col items-start z-10">
-                <div className="flex items-center gap-2 mb-5">
-                  <div className="w-11 h-11 rounded-full bg-[#FED7AA] text-[#C2410C] flex items-center justify-center text-xl shadow-2xs">
-                    <FaUserGraduate />
-                  </div>
-                  <h3 className="font-bold text-base text-[#112540] leading-tight">
-                    Find Opportunities
-                  </h3>
-                </div>
-
-                <p className="text-xs font-semibold text-slate-700 leading-snug">
-                  Have time, skills or experience to share?
-                </p>
-
-                <p className="text-[11px] text-slate-500 leading-relaxed mt-1">
-                  Whether you're a student, professional, active senior or simply someone who enjoys caring — make a difference while earning.
-                </p>
-
-                <button
-                  onClick={() => navigate("/find-job")}
-                  className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#EA580C] hover:bg-[#c2410c] text-white font-bold text-xs transition-all shadow-xs cursor-pointer active:scale-95"
-                >
-                  <span>Join as a Care Nurturer</span>
-                  <FaArrowRight className="text-[10px]" />
-                </button>
-              </div>
-
-              {/* Photo */}
-              <div className="sm:col-span-5 flex justify-center items-center relative">
-                <div className="relative w-full h-full overflow-hidden border-2 border-white shadow-xs bg-orange-100">
-                  <img
-                    src="/find_opp/grandmother_grandson.avif"
-                    alt="Active senior and boy sharing a joyful connection"
-                    className="w-full h-full object-cover object-center"
-                  />
-                </div>
-              </div>
+            {/* Chat Input */}
+            <div className="p-3 bg-white border-t border-rose-100 flex items-center gap-2">
+              <input
+                type="text"
+                value={chatInput}
+                onChange={(e) => setChatInput(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && handleSendMessage()}
+                placeholder="Ask about availability, skills, timings..."
+                className="flex-1 px-4 py-2.5 text-xs rounded-full border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-400"
+              />
+              <button
+                type="button"
+                onClick={handleSendMessage}
+                className="w-10 h-10 rounded-full bg-gradient-to-r from-[#E8436E] to-rose-500 hover:from-[#d6335d] hover:to-rose-600 text-white flex items-center justify-center cursor-pointer transition-transform active:scale-95 shadow-sm shadow-rose-500/25"
+              >
+                <FiSend className="text-sm" />
+              </button>
             </div>
           </div>
-        </section>
+        </div>
+      )}
 
-        {/* ══════════════════════════════════════════════════════════════
-            BOTTOM BANNER: Two needs. One meaningful connection.
-            ══════════════════════════════════════════════════════════════ */}
-        <section className="bg-[#EAF5F0] border border-[#CEEADB] rounded-2xl px-4 py-2 shadow-2xs">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-            {/* Left title with plant icon */}
-            <div className="flex items-center gap-3">
-              <div className="text-[#1B6A56] text-2xl">
-                <FaSeedling />
-              </div>
-              <h3 className="font-bold text-slate-900 text-sm sm:text-base whitespace-nowrap">
-                Two needs. One meaningful connection.
-              </h3>
-            </div>
-
-            {/* Middle explanatory text */}
-            <div className="text-slate-600 text-[11px] sm:text-xs text-center md:text-left leading-relaxed max-w-xl">
-              <p>Families need trusted support.</p>
-              <p>Skilled, caring individuals need meaningful opportunities.</p>
-              <p className="font-medium text-slate-800">CareNearn brings them together — for a better, brighter tomorrow.</p>
-            </div>
-
-            {/* Right Learn More button */}
-            <button
-              onClick={() => navigate("/about-us")}
-              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#1B6A56] hover:bg-[#145343] active:scale-95 text-white text-xs sm:text-sm font-semibold shadow-xs transition-all shrink-0 cursor-pointer"
-            >
-              <span>Learn More</span>
-              <FaArrowRight className="text-[10px]" />
-            </button>
-          </div>
-        </section>
-
-      </main>
-
-      <Footer />
-    </div>
+    </DiscoveryPageShell>
   );
 }
