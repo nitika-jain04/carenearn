@@ -385,11 +385,10 @@ function FindJob() {
                   key={mode}
                   type="button"
                   onClick={() => setParticipationMode(mode)}
-                  className={`w-full text-left p-3.5 rounded-2xl border transition-all duration-200 cursor-pointer flex items-center justify-between text-xs sm:text-sm ${
-                    isSelected
+                  className={`w-full text-left p-3.5 rounded-2xl border transition-all duration-200 cursor-pointer flex items-center justify-between text-xs sm:text-sm ${isSelected
                       ? "bg-[#edf7f6] border-teal-400 text-teal-950 font-bold ring-2 ring-teal-200/80"
                       : "bg-slate-50/80 border-slate-200/80 text-slate-700 hover:bg-slate-100/80"
-                  }`}
+                    }`}
                 >
                   <span>{mode}</span>
                   {isSelected && (
@@ -414,25 +413,25 @@ function FindJob() {
           subtitle="Schedule, hours & payment preference"
           className="lg:col-span-4"
         >
-            <div className="space-y-4">
-              {/* Engagement Type */}
-                <div className="space-y-1.5">
-                  <label className="text-[11px] font-bold text-slate-500 uppercase tracking-[0.15em] flex items-center gap-1.5">
-                    <FaCalendarAlt className="text-[#E8436E]" />
-                    <span>Engagement Type</span>
-                  </label>
-                    <div className="flex flex-wrap gap-1.5">
-                      {engagementFrequencies.map((freq) => {
-                        const isSelected = engagementType === freq;
-                        return (
-                          <button
-                            key={freq}
-                            type="button"
-                            onClick={() => setEngagementType(freq)}
-                            className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border ${isSelected
-                                  ? "bg-[#E8436E] text-white border-[#E8436E] shadow-sm shadow-rose-500/20"
-                                  : "bg-slate-50/80 text-slate-700 border-slate-200/80 hover:bg-rose-50 hover:border-rose-200"
-                                }`}
+          <div className="space-y-4">
+            {/* Engagement Type */}
+            <div className="space-y-1.5">
+              <label className="text-[11px] font-bold text-slate-500 uppercase tracking-[0.15em] flex items-center gap-1.5">
+                <FaCalendarAlt className="text-[#E8436E]" />
+                <span>Engagement Type</span>
+              </label>
+              <div className="flex flex-wrap gap-1.5">
+                {engagementFrequencies.map((freq) => {
+                  const isSelected = engagementType === freq;
+                  return (
+                    <button
+                      key={freq}
+                      type="button"
+                      onClick={() => setEngagementType(freq)}
+                      className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border ${isSelected
+                        ? "bg-[#E8436E] text-white border-[#E8436E] shadow-sm shadow-rose-500/20"
+                        : "bg-slate-50/80 text-slate-700 border-slate-200/80 hover:bg-rose-50 hover:border-rose-200"
+                        }`}
                     >
                       {freq}
                     </button>
@@ -455,36 +454,36 @@ function FindJob() {
                       key={day}
                       type="button"
                       onClick={() => setPreferredDays(day)}
-                      className = {`px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border ${isSelected
-                                ? "bg-teal-600 text-white border-teal-600 shadow-sm shadow-teal-600/20"
-                                : "bg-slate-50/80 text-slate-700 border-slate-200/80 hover:bg-teal-50 hover:border-teal-200"
-                              }`}
-                          >
-                            {day}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
+                      className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border ${isSelected
+                        ? "bg-teal-600 text-white border-teal-600 shadow-sm shadow-teal-600/20"
+                        : "bg-slate-50/80 text-slate-700 border-slate-200/80 hover:bg-teal-50 hover:border-teal-200"
+                        }`}
+                    >
+                      {day}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
 
-                  {/* Time you can contribute */}
-                    <div className="space-y-1.5">
-                      <label className="text-[11px] font-bold text-slate-500 uppercase tracking-[0.15em] flex items-center gap-1.5">
-                        <FaClock className="text-[#E8436E]" />
-                        <span>Time you can contribute</span>
-                      </label>
-                        <div className="flex flex-wrap gap-1.5">
-                          {timeContributionOptions.map((time) => {
-                            const isSelected = timeContribution === time;
-                            return (
-                              <button
-                                key={time}
-                                type="button"
-                                onClick={() => setTimeContribution(time)}
-                                className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border ${isSelected
-                                      ? "bg-[#112540] text-white border-[#112540] shadow-xs"
-                                      : "bg-slate-50/80 text-slate-700 border-slate-200/80 hover:bg-slate-100"
-                                    }`}
+            {/* Time you can contribute */}
+            <div className="space-y-1.5">
+              <label className="text-[11px] font-bold text-slate-500 uppercase tracking-[0.15em] flex items-center gap-1.5">
+                <FaClock className="text-[#E8436E]" />
+                <span>Time you can contribute</span>
+              </label>
+              <div className="flex flex-wrap gap-1.5">
+                {timeContributionOptions.map((time) => {
+                  const isSelected = timeContribution === time;
+                  return (
+                    <button
+                      key={time}
+                      type="button"
+                      onClick={() => setTimeContribution(time)}
+                      className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border ${isSelected
+                        ? "bg-[#112540] text-white border-[#112540] shadow-xs"
+                        : "bg-slate-50/80 text-slate-700 border-slate-200/80 hover:bg-slate-100"
+                        }`}
                     >
                       {time}
                     </button>
@@ -507,209 +506,209 @@ function FindJob() {
                       key={pref}
                       type="button"
                       onClick={() => setPaymentPreference(pref)}
-                              className = {`px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border ${isSelected
-                                  ? "bg-[#E8436E] text-white border-[#E8436E] shadow-sm shadow-rose-500/20"
-                                  : "bg-slate-50/80 text-slate-700 border-slate-200/80 hover:bg-rose-50 hover:border-rose-200"
-                                }`
-                            }
+                      className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border ${isSelected
+                        ? "bg-[#E8436E] text-white border-[#E8436E] shadow-sm shadow-rose-500/20"
+                        : "bg-slate-50/80 text-slate-700 border-slate-200/80 hover:bg-rose-50 hover:border-rose-200"
+                        }`
+                      }
                     >
-                              { pref }
+                      {pref}
                     </button>
-                        );
+                  );
                 })}
-                      </div>
-                    </div>
-                  </div>
-                </DiscoveryStepCard>
+              </div>
+            </div>
+          </div>
+        </DiscoveryStepCard>
 
-                <DiscoveryStepCard
-                  stepNumber={5}
-                  badgeVariant="navy"
-                  title="Discover new opportunities"
-                  subtitle="Suggest activities beyond your selected skills."
-                  className="lg:col-span-4"
+        <DiscoveryStepCard
+          stepNumber={5}
+          badgeVariant="navy"
+          title="Discover new opportunities"
+          subtitle="Suggest activities beyond your selected skills."
+          className="lg:col-span-4"
+        >
+          <div className="space-y-2 max-h-[340px] overflow-y-auto pr-1">
+            {discoveryGoals.map((goal) => {
+              const isSelected = selectedGoals.includes(goal);
+              return (
+                <button
+                  key={goal}
+                  type="button"
+                  onClick={() => toggleItem(selectedGoals, setSelectedGoals, goal)}
+                  className={`w-full flex items-center justify-between gap-2 text-left p-2.5 rounded-xl border text-xs transition-all duration-200 cursor-pointer ${isSelected
+                    ? "bg-[#edf7f6] border-teal-400 text-teal-950 font-bold ring-1 ring-teal-200"
+                    : "bg-slate-50/80 border-slate-200/80 text-slate-700 hover:bg-rose-50/50 hover:border-rose-200"
+                    }`}
                 >
-                  <div className="space-y-2 max-h-[340px] overflow-y-auto pr-1">
-                    {discoveryGoals.map((goal) => {
-                      const isSelected = selectedGoals.includes(goal);
-                      return (
-                        <button
-                          key={goal}
-                          type="button"
-                          onClick={() => toggleItem(selectedGoals, setSelectedGoals, goal)}
-                          className={`w-full flex items-center justify-between gap-2 text-left p-2.5 rounded-xl border text-xs transition-all duration-200 cursor-pointer ${isSelected
-                              ? "bg-[#edf7f6] border-teal-400 text-teal-950 font-bold ring-1 ring-teal-200"
-                              : "bg-slate-50/80 border-slate-200/80 text-slate-700 hover:bg-rose-50/50 hover:border-rose-200"
-                            }`}
-                        >
-                          <span className="leading-snug">{goal}</span>
-                          {isSelected && (
-                            <span className="w-4 h-4 rounded-full bg-teal-600 text-white flex items-center justify-center text-[9px] shrink-0">
-                              <FaCheck />
-                            </span>
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </DiscoveryStepCard>
-              </div >
+                  <span className="leading-snug">{goal}</span>
+                  {isSelected && (
+                    <span className="w-4 h-4 rounded-full bg-teal-600 text-white flex items-center justify-center text-[9px] shrink-0">
+                      <FaCheck />
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </DiscoveryStepCard>
+      </div >
 
-  {/* ══════════════════════════════════════════════════════════════
+      {/* ══════════════════════════════════════════════════════════════
           6. WHAT CAN YOU SHARE? & YOUR EXPERIENCE
           ══════════════════════════════════════════════════════════════ */}
-    < DiscoveryStepCard
-  stepNumber = { 6}
-  badgeVariant = "rose"
-  title = "What can you share?"
-  subtitle = "There are different ways to contribute. Choose what best describes you."
-    >
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      {/* Contribution Options */}
-      <div className="space-y-3">
-        <p className="text-[11px] font-bold text-slate-500 uppercase tracking-[0.15em]">
-          Ways to Contribute
-        </p>
-        <div className="space-y-2.5">
-          {contributionWays.map((way) => {
-            const isSelected = selectedContributions.includes(way);
-            return (
-              <label
-                key={way}
-                className={`flex items-center justify-between gap-3 p-3.5 rounded-2xl border transition-all duration-200 cursor-pointer ${isSelected
-                  ? "bg-rose-50/80 border-rose-400 text-[#112540] font-semibold ring-2 ring-rose-200/80"
-                  : "bg-slate-50/80 border-slate-200/80 text-slate-700 hover:bg-slate-100/80"
-                  }`}
-              >
-                <span className="text-xs sm:text-sm leading-snug">{way}</span>
-                <input
-                  type="checkbox"
-                  checked={isSelected}
-                  onChange={() =>
-                    toggleItem(selectedContributions, setSelectedContributions, way)
-                  }
-                  className="w-4 h-4 rounded text-[#E8436E] focus:ring-rose-500 accent-[#E8436E] cursor-pointer shrink-0"
-                />
-              </label>
-            );
-          })}
+      < DiscoveryStepCard
+        stepNumber={6}
+        badgeVariant="rose"
+        title="What can you share?"
+        subtitle="There are different ways to contribute. Choose what best describes you."
+      >
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Contribution Options */}
+          <div className="space-y-3">
+            <p className="text-[11px] font-bold text-slate-500 uppercase tracking-[0.15em]">
+              Ways to Contribute
+            </p>
+            <div className="space-y-2.5">
+              {contributionWays.map((way) => {
+                const isSelected = selectedContributions.includes(way);
+                return (
+                  <label
+                    key={way}
+                    className={`flex items-center justify-between gap-3 p-3.5 rounded-2xl border transition-all duration-200 cursor-pointer ${isSelected
+                      ? "bg-rose-50/80 border-rose-400 text-[#112540] font-semibold ring-2 ring-rose-200/80"
+                      : "bg-slate-50/80 border-slate-200/80 text-slate-700 hover:bg-slate-100/80"
+                      }`}
+                  >
+                    <span className="text-xs sm:text-sm leading-snug">{way}</span>
+                    <input
+                      type="checkbox"
+                      checked={isSelected}
+                      onChange={() =>
+                        toggleItem(selectedContributions, setSelectedContributions, way)
+                      }
+                      className="w-4 h-4 rounded text-[#E8436E] focus:ring-rose-500 accent-[#E8436E] cursor-pointer shrink-0"
+                    />
+                  </label>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Your Experience (Fill in the form) */}
+          <div className="space-y-3">
+            <p className="text-[11px] font-bold text-slate-500 uppercase tracking-[0.15em]">
+              Your Experience (Fill in the form)
+            </p>
+            <div className="space-y-2">
+              {experienceOptions.map((exp) => {
+                const isSelected = selectedExperiences.includes(exp);
+                return (
+                  <label
+                    key={exp}
+                    className={`flex items-center justify-between gap-3 p-3 rounded-2xl border transition-all duration-200 cursor-pointer ${isSelected
+                      ? "bg-[#edf7f6] border-teal-400 text-teal-950 font-semibold ring-2 ring-teal-200/80"
+                      : "bg-slate-50/80 border-slate-200/80 text-slate-700 hover:bg-slate-100/80"
+                      }`}
+                  >
+                    <span className="text-xs sm:text-sm leading-snug">{exp}</span>
+                    <input
+                      type="checkbox"
+                      checked={isSelected}
+                      onChange={() =>
+                        toggleItem(selectedExperiences, setSelectedExperiences, exp)
+                      }
+                      className="w-4 h-4 rounded text-teal-600 focus:ring-teal-500 accent-teal-600 cursor-pointer shrink-0"
+                    />
+                  </label>
+                );
+              })}
+            </div>
+
+            <textarea
+              rows={3}
+              value={experienceDetails}
+              onChange={(e) => setExperienceDetails(e.target.value)}
+              placeholder="Briefly describe your background, hobbies, or what you'd love to share..."
+              className="w-full px-4 py-3 text-xs sm:text-sm rounded-2xl border border-slate-200 bg-slate-50/80 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-400 focus:border-transparent transition-all resize-none"
+            />
+          </div>
         </div>
-      </div>
+      </DiscoveryStepCard >
 
-      {/* Your Experience (Fill in the form) */}
-      <div className="space-y-3">
-        <p className="text-[11px] font-bold text-slate-500 uppercase tracking-[0.15em]">
-          Your Experience (Fill in the form)
-        </p>
-        <div className="space-y-2">
-          {experienceOptions.map((exp) => {
-            const isSelected = selectedExperiences.includes(exp);
-            return (
-              <label
-                key={exp}
-                className={`flex items-center justify-between gap-3 p-3 rounded-2xl border transition-all duration-200 cursor-pointer ${isSelected
-                  ? "bg-[#edf7f6] border-teal-400 text-teal-950 font-semibold ring-2 ring-teal-200/80"
-                  : "bg-slate-50/80 border-slate-200/80 text-slate-700 hover:bg-slate-100/80"
-                  }`}
-              >
-                <span className="text-xs sm:text-sm leading-snug">{exp}</span>
-                <input
-                  type="checkbox"
-                  checked={isSelected}
-                  onChange={() =>
-                    toggleItem(selectedExperiences, setSelectedExperiences, exp)
-                  }
-                  className="w-4 h-4 rounded text-teal-600 focus:ring-teal-500 accent-teal-600 cursor-pointer shrink-0"
-                />
-              </label>
-            );
-          })}
-        </div>
-
-        <textarea
-          rows={3}
-          value={experienceDetails}
-          onChange={(e) => setExperienceDetails(e.target.value)}
-          placeholder="Briefly describe your background, hobbies, or what you'd love to share..."
-          className="w-full px-4 py-3 text-xs sm:text-sm rounded-2xl border border-slate-200 bg-slate-50/80 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-400 focus:border-transparent transition-all resize-none"
-        />
-      </div>
-    </div>
-              </DiscoveryStepCard >
-
-  {/* ══════════════════════════════════════════════════════════════
+      {/* ══════════════════════════════════════════════════════════════
           OPPORTUNITY DISCOVERY CTA BAR
           ══════════════════════════════════════════════════════════════ */}
-    < DiscoveryCtaBar
-  badgeText = "Your Nurturer Profile"
-  title = "Ready to discover meaningful opportunities?"
-  description = "CareNearn matches your interests, experience, availability, and goals with families and communities looking for someone like you."
-  ctaLabel = "Discover Opportunities"
-  onCtaClick = { handleSubmit }
-  selectedLabel = "Selected interests"
-  selectedItems = { selectedInterests }
-  emptyMessage = "No specific interests chosen yet. Select from Step 1 above."
-  onRemoveItem = {(act) =>
-  toggleItem(selectedInterests, setSelectedInterests, act)
-}
-              />
+      < DiscoveryCtaBar
+        badgeText="Your Nurturer Profile"
+        title="Ready to discover meaningful opportunities?"
+        description="CareNearn matches your interests, experience, availability, and goals with families and communities looking for someone like you."
+        ctaLabel="Discover Opportunities"
+        onCtaClick={handleSubmit}
+        selectedLabel="Selected interests"
+        selectedItems={selectedInterests}
+        emptyMessage="No specific interests chosen yet. Select from Step 1 above."
+        onRemoveItem={(act) =>
+          toggleItem(selectedInterests, setSelectedInterests, act)
+        }
+      />
 
-{/* ══════════════════════════════════════════════════════════════
+      {/* ══════════════════════════════════════════════════════════════
           SUBMISSION CONFIRMATION SUMMARY (IF SUBMITTED)
           ══════════════════════════════════════════════════════════════ */}
-{
-  isSubmitted && (
-    <section
-      ref={summaryRef}
-      className="bg-white rounded-[28px] p-6 sm:p-8 border border-emerald-200 shadow-sm space-y-4 animate-fadeIn"
-    >
-      <div className="flex items-start gap-3.5">
-        <div className="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg shrink-0">
-          <FaCheckCircle />
-        </div>
-        <div className="space-y-1">
-          <h3 className="font-serif-display text-xl font-bold text-[#112540]">
-            Your Nurturer preferences are ready!
-          </h3>
-          <p className="text-xs sm:text-sm text-slate-600">
-            We have captured your {selectedInterests.length} selected interests,{" "}
-            {participationMode.toLowerCase()} participation preference,{" "}
-            {timeContribution.toLowerCase()} availability, and{" "}
-            {paymentPreference.toLowerCase()} preference.
-          </p>
-        </div>
-      </div>
+      {
+        isSubmitted && (
+          <section
+            ref={summaryRef}
+            className="bg-white rounded-[28px] p-6 sm:p-8 border border-emerald-200 shadow-sm space-y-4 animate-fadeIn"
+          >
+            <div className="flex items-start gap-3.5">
+              <div className="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg shrink-0">
+                <FaCheckCircle />
+              </div>
+              <div className="space-y-1">
+                <h3 className="font-serif-display text-xl font-bold text-[#112540]">
+                  Your Nurturer preferences are ready!
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-600">
+                  We have captured your {selectedInterests.length} selected interests,{" "}
+                  {participationMode.toLowerCase()} participation preference,{" "}
+                  {timeContribution.toLowerCase()} availability, and{" "}
+                  {paymentPreference.toLowerCase()} preference.
+                </p>
+              </div>
+            </div>
 
-      <div className="flex flex-wrap gap-3 pt-2">
-        <button
-          type="button"
-          onClick={() => navigate("/register")}
-          className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-gradient-to-r from-[#E8436E] to-rose-500 text-white font-bold text-xs sm:text-sm shadow-sm shadow-rose-500/20 hover:from-[#d6335d] hover:to-rose-600 transition-all cursor-pointer"
-        >
-          <span>Complete Nurturer Registration</span>
-          <FaArrowRight className="text-xs" />
-        </button>
-        <button
-          type="button"
-          onClick={() => setIsSubmitted(false)}
-          className="px-5 py-2.5 rounded-full border border-slate-200 text-slate-600 hover:bg-slate-50 font-semibold text-xs sm:text-sm transition-all cursor-pointer"
-        >
-          Edit Preferences
-        </button>
-      </div>
-    </section>
-  )
-}
+            <div className="flex flex-wrap gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => navigate("/register")}
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-gradient-to-r from-[#E8436E] to-rose-500 text-white font-bold text-xs sm:text-sm shadow-sm shadow-rose-500/20 hover:from-[#d6335d] hover:to-rose-600 transition-all cursor-pointer"
+              >
+                <span>Complete Nurturer Registration</span>
+                <FaArrowRight className="text-xs" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsSubmitted(false)}
+                className="px-5 py-2.5 rounded-full border border-slate-200 text-slate-600 hover:bg-slate-50 font-semibold text-xs sm:text-sm transition-all cursor-pointer"
+              >
+                Edit Preferences
+              </button>
+            </div>
+          </section>
+        )
+      }
 
-{/* ══════════════════════════════════════════════════════════════
+      {/* ══════════════════════════════════════════════════════════════
           CLOSING PHILOSOPHY BANNER
           ══════════════════════════════════════════════════════════════ */}
-<DiscoveryPhilosophyBanner
-  badgeText="The CareNearn Philosophy"
-  title="CareNearn doesn't just find people for available opportunities. It discovers opportunities within people."
-/>
-            </DiscoveryPageShell >
-            );
+      <DiscoveryPhilosophyBanner
+        badgeText="The CareNearn Philosophy"
+        title="CareNearn doesn't just find people for available opportunities. It discovers opportunities within people."
+      />
+    </DiscoveryPageShell >
+  );
 }
 
 export default FindJob;

@@ -178,7 +178,7 @@ const ContactUs = () => {
                     <div>
                       <p className="font-semibold text-white/90">Our Office</p>
                       <p className="text-rose-100 mt-0.5 leading-snug">
-                        A-123, Sector 63, Noida, Uttar Pradesh - 201301
+                        A-123, Sector 63, 1502, TOWER 1 UNITECH VERVE; GREATER NOIDA Pradesh - 201301
                       </p>
                     </div>
                   </div>
@@ -192,8 +192,8 @@ const ContactUs = () => {
                     </div>
                     <div>
                       <p className="font-semibold text-white/90">Email Support</p>
-                      <a href="mailto:support@carenearn.com" className="text-rose-100 hover:underline mt-0.5 block">
-                        support@carenearn.com
+                      <a href="mailto:support@carenearn1@gmail.com" className="text-rose-100 hover:underline mt-0.5 block">
+                        support@carenearn1@gmail.com
                       </a>
                     </div>
                   </div>
@@ -207,8 +207,8 @@ const ContactUs = () => {
                     </div>
                     <div>
                       <p className="font-semibold text-white/90">Phone Contact</p>
-                      <a href="tel:+919876543210" className="text-rose-100 hover:underline mt-0.5 block">
-                        +91 98765 43210
+                      <a href="tel:+91 9818559427" className="text-rose-100 hover:underline mt-0.5 block">
+                        +91 9818559427
                       </a>
                     </div>
                   </div>

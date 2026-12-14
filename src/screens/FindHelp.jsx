@@ -588,11 +588,10 @@ export default function FindHelp() {
                 key={opt.id}
                 type="button"
                 onClick={() => setSupportFor(opt.id)}
-                className={`flex flex-col text-left p-4 rounded-2xl border transition-all duration-200 cursor-pointer ${
-                  isSelected
+                className={`flex flex-col text-left p-4 rounded-2xl border transition-all duration-200 cursor-pointer ${isSelected
                     ? `${opt.activeColor} shadow-sm -translate-y-0.5`
                     : opt.color
-                } hover:shadow-xs hover:-translate-y-0.5`}
+                  } hover:shadow-xs hover:-translate-y-0.5`}
               >
                 <div className="flex items-center justify-between w-full mb-2.5">
                   <span className="p-2.5 rounded-xl bg-white/90 shadow-2xs">
@@ -628,11 +627,10 @@ export default function FindHelp() {
                   key={age}
                   type="button"
                   onClick={() => setAgeGroup(age)}
-                  className={`px-4 py-2 rounded-full text-xs font-semibold transition-all duration-200 cursor-pointer border ${
-                    isSelected
+                  className={`px-4 py-2 rounded-full text-xs font-semibold transition-all duration-200 cursor-pointer border ${isSelected
                       ? "bg-[#E8436E] text-white border-[#E8436E] shadow-sm shadow-rose-500/25"
                       : "bg-slate-50/80 text-slate-700 border-slate-200/80 hover:bg-rose-50 hover:border-rose-200 hover:text-[#E8436E]"
-                  }`}
+                    }`}
                 >
                   {age}
                 </button>
@@ -693,11 +691,10 @@ export default function FindHelp() {
                   key={mode.id}
                   type="button"
                   onClick={() => setConnectionMode(mode.id)}
-                  className={`w-full text-left p-3.5 rounded-2xl border transition-all duration-200 cursor-pointer flex items-center justify-between ${
-                    isSelected
+                  className={`w-full text-left p-3.5 rounded-2xl border transition-all duration-200 cursor-pointer flex items-center justify-between ${isSelected
                       ? "bg-[#edf7f6] border-teal-400 text-teal-950 font-bold ring-2 ring-teal-200/80"
                       : "bg-slate-50/80 border-slate-200/80 text-slate-700 hover:bg-slate-100/80"
-                  }`}
+                    }`}
                 >
                   <div>
                     <p className="text-xs sm:text-sm font-semibold">{mode.title}</p>
@@ -730,11 +727,10 @@ export default function FindHelp() {
                   key={freq}
                   type="button"
                   onClick={() => setFrequency(freq)}
-                  className={`w-full text-left p-3 rounded-2xl border text-xs sm:text-sm transition-all duration-200 cursor-pointer flex items-center justify-between ${
-                    isSelected
+                  className={`w-full text-left p-3 rounded-2xl border text-xs sm:text-sm transition-all duration-200 cursor-pointer flex items-center justify-between ${isSelected
                       ? "bg-rose-50/80 border-rose-400 text-[#112540] font-bold ring-2 ring-rose-200/80"
                       : "bg-slate-50/80 border-slate-200/80 text-slate-700 hover:bg-slate-100/80"
-                  }`}
+                    }`}
                 >
                   <span>{freq}</span>
                   {isSelected && (
@@ -997,8 +993,8 @@ export default function FindHelp() {
                 >
                   <div
                     className={`max-w-[80%] p-3 rounded-2xl ${msg.sender === "user"
-                        ? "bg-gradient-to-r from-[#E8436E] to-rose-500 text-white rounded-tr-xs"
-                        : "bg-white text-slate-800 rounded-tl-xs border border-rose-100 shadow-2xs"
+                      ? "bg-gradient-to-r from-[#E8436E] to-rose-500 text-white rounded-tr-xs"
+                      : "bg-white text-slate-800 rounded-tl-xs border border-rose-100 shadow-2xs"
                       }`}
                   >
                     <p className="leading-relaxed">{msg.text}</p>

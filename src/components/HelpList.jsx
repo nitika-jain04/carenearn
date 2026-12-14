@@ -46,7 +46,7 @@ function HelpList() {
       const activeUser = currentUser || {
         name: "Guest User",
         phoneNumber: "+91 98765 43210",
-        emailId: "guest@carenearn.com",
+        emailId: "guest@carenearn1@gmail.com",
         userType: "Care Receiver",
         purposes: [],
       };
@@ -211,7 +211,7 @@ function HelpList() {
       {showModal && selectedCaretaker && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-fadeIn">
           <div className="bg-white rounded-3xl w-full max-w-3xl max-h-[90vh] overflow-hidden shadow-2xl border border-rose-100 flex flex-col relative">
-            
+
             {/* Header Banner */}
             <div className="relative bg-gradient-to-r from-rose-500 via-pink-500 to-rose-600 px-6 py-6 text-white flex items-center justify-between">
               <div className="flex items-center gap-4">
@@ -253,18 +253,17 @@ function HelpList() {
             <div className="p-6 overflow-y-auto space-y-6 flex-grow text-gray-700 text-sm">
               {notification && (
                 <div
-                  className={`p-3.5 rounded-2xl font-medium text-xs sm:text-sm border ${
-                    notification.type === "success"
-                      ? "bg-emerald-50 text-emerald-800 border-emerald-200"
-                      : "bg-rose-50 text-rose-800 border-rose-200"
-                  }`}
+                  className={`p-3.5 rounded-2xl font-medium text-xs sm:text-sm border ${notification.type === "success"
+                    ? "bg-emerald-50 text-emerald-800 border-emerald-200"
+                    : "bg-rose-50 text-rose-800 border-rose-200"
+                    }`}
                 >
                   {notification.message}
                 </div>
               )}
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                
+
                 {/* Left Column: Personal Information & Contact */}
                 <div className="col-span-1 space-y-4">
                   <div className="bg-slate-50/80 rounded-2xl p-4 border border-slate-200/60 space-y-3">
@@ -337,7 +336,7 @@ function HelpList() {
 
                 {/* Right Column: Services Offered & Verified Documents */}
                 <div className="col-span-1 md:col-span-2 space-y-5">
-                  
+
                   {/* Services Offered */}
                   <div className="bg-slate-50/80 rounded-2xl p-4 sm:p-5 border border-slate-200/60">
                     <h4 className="font-bold text-xs uppercase tracking-wider text-rose-600 mb-3 flex items-center gap-2">

@@ -114,31 +114,31 @@ const Footer = () => {
             <ul className="flex flex-col gap-3 text-sm text-slate-600">
               <li>
                 <a
-                  href="tel:+919876543210"
+                  href="tel:+919818559427"
                   className="inline-flex items-center gap-2.5 hover:text-rose-500 transition-colors"
                 >
                   <span className="w-8 h-8 rounded-full bg-rose-100/70 text-rose-500 flex items-center justify-center shrink-0">
                     <FiPhone className="w-3.5 h-3.5" />
                   </span>
-                  <span>+91 98765 43210</span>
+                  <span>+91 9818559427</span>
                 </a>
               </li>
               <li>
                 <a
-                  href="mailto:support@carenearn.com"
+                  href="mailto:support@carenearn1@gmail.com"
                   className="inline-flex items-center gap-2.5 hover:text-rose-500 transition-colors"
                 >
                   <span className="w-8 h-8 rounded-full bg-rose-100/70 text-rose-500 flex items-center justify-center shrink-0">
                     <FiMail className="w-3.5 h-3.5" />
                   </span>
-                  <span>support@carenearn.com</span>
+                  <span>support@carenearn1@gmail.com</span>
                 </a>
               </li>
               <li className="inline-flex items-start gap-2.5">
                 <span className="w-8 h-8 rounded-full bg-rose-100/70 text-rose-500 flex items-center justify-center shrink-0">
                   <FiMapPin className="w-3.5 h-3.5" />
                 </span>
-                <span className="pt-1">Noida, Uttar Pradesh, India</span>
+                <span className="pt-1">1502, TOWER 1 UNITECH VERVE; GREATER NOIDA Pradesh, India</span>
               </li>
             </ul>
           </div>
