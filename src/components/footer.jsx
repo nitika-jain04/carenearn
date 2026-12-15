@@ -125,13 +125,13 @@ const Footer = () => {
               </li>
               <li>
                 <a
-                  href="mailto:support@carenearn1@gmail.com"
+                  href="mailto:carenearn1@gmail.com"
                   className="inline-flex items-center gap-2.5 hover:text-rose-500 transition-colors"
                 >
                   <span className="w-8 h-8 rounded-full bg-rose-100/70 text-rose-500 flex items-center justify-center shrink-0">
                     <FiMail className="w-3.5 h-3.5" />
                   </span>
-                  <span>support@carenearn1@gmail.com</span>
+                  <span>carenearn1@gmail.com</span>
                 </a>
               </li>
               <li className="inline-flex items-start gap-2.5">
