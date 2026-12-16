@@ -309,6 +309,41 @@ export default function ForEveryone() {
               ))}
             </div>
 
+            {/* ═══════════════════════════════════════════════════════════════════
+            BOTTOM QUICK-ACTION STRIP
+            ═══════════════════════════════════════════════════════════════════ */}
+            <div className="bg-white border border-slate-100 rounded-2xl shadow-2xs px-4 sm:px-6 py-4">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+                {quickActions.map((item, i) => (
+                  <button
+                    key={i}
+                    onClick={() => {
+                      if (item.title === "Create a Group") setShowCreateModal(true);
+                      else if (item.title === "Find an Activity")
+                        navigate("/caretakers", { state: { category: "Activities" } });
+                      else if (item.title === "Join a Group") setShowCreateModal(true);
+                    }}
+                    className="flex items-start gap-3 group hover:bg-slate-50 rounded-xl p-2 transition-colors text-left"
+                  >
+                    {/* Circle icon */}
+                    <div
+                      className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full ${item.iconBg} ${item.iconColor} flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform`}
+                    >
+                      {item.icon}
+                    </div>
+                    <div>
+                      <p className="font-bold text-slate-900 text-xs sm:text-[13px] leading-tight">
+                        {item.title}
+                      </p>
+                      <p className="text-[11px] text-slate-500 leading-snug mt-0.5">
+                        {item.desc}
+                      </p>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+
             {/* ── "Do What They Love" card — right column ── */}
             <div
               onClick={() => navigate("/caretakers", { state: { category: "Activities" } })}
@@ -368,40 +403,7 @@ export default function ForEveryone() {
           </button>
         </div>
 
-        {/* ═══════════════════════════════════════════════════════════════════
-            BOTTOM QUICK-ACTION STRIP
-            ═══════════════════════════════════════════════════════════════════ */}
-        <div className="bg-white border border-slate-100 rounded-2xl shadow-2xs px-4 sm:px-6 py-4">
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-            {quickActions.map((item, i) => (
-              <button
-                key={i}
-                onClick={() => {
-                  if (item.title === "Create a Group") setShowCreateModal(true);
-                  else if (item.title === "Find an Activity")
-                    navigate("/caretakers", { state: { category: "Activities" } });
-                  else if (item.title === "Join a Group") setShowCreateModal(true);
-                }}
-                className="flex items-start gap-3 group hover:bg-slate-50 rounded-xl p-2 transition-colors text-left"
-              >
-                {/* Circle icon */}
-                <div
-                  className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full ${item.iconBg} ${item.iconColor} flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform`}
-                >
-                  {item.icon}
-                </div>
-                <div>
-                  <p className="font-bold text-slate-900 text-xs sm:text-[13px] leading-tight">
-                    {item.title}
-                  </p>
-                  <p className="text-[11px] text-slate-500 leading-snug mt-0.5">
-                    {item.desc}
-                  </p>
-                </div>
-              </button>
-            ))}
-          </div>
-        </div>
+
 
       </main>
 

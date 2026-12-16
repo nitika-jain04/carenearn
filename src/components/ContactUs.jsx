@@ -51,16 +51,20 @@ const ContactUs = () => {
   function handleValidation() {
     let newErrors = {};
 
-    if (formData.name.length < 2) {
+    if (formData.name.trim().length < 2) {
       newErrors.name = "Name must be at least 2 characters.";
     }
 
-    if (formData.phoneNo) {
-      if (formData.phoneNo.length !== 10) {
-        newErrors.phoneNo = "Phone number must be exactly 10 digits.";
-      } else if (formData.phoneNo.startsWith("0")) {
-        newErrors.phoneNo = "Phone number cannot start with 0.";
-      }
+    if (!formData.phoneNo) {
+      newErrors.phoneNo = "Phone number is required.";
+    } else if (formData.phoneNo.length !== 10) {
+      newErrors.phoneNo = "Phone number must be exactly 10 digits.";
+    } else if (formData.phoneNo.startsWith("0")) {
+      newErrors.phoneNo = "Phone number cannot start with 0.";
+    }
+
+    if (!formData.address.trim()) {
+      newErrors.address = "Location / City is required.";
     }
 
     setErrors(newErrors);
@@ -192,8 +196,8 @@ const ContactUs = () => {
                     </div>
                     <div>
                       <p className="font-semibold text-white/90">Email Support</p>
-                      <a href="mailto:support@carenearn1@gmail.com" className="text-rose-100 hover:underline mt-0.5 block">
-                        support@carenearn1@gmail.com
+                      <a href="mailto:carenearn1@gmail.com" className="text-rose-100 hover:underline mt-0.5 block">
+                        carenearn1@gmail.com
                       </a>
                     </div>
                   </div>
@@ -275,14 +279,13 @@ const ContactUs = () => {
                   {/* Email */}
                   <div className="flex flex-col gap-1.5">
                     <label className="text-sm font-semibold text-gray-700">
-                      Email Address <span className="text-rose-500">*</span>
+                      Email Address
                     </label>
                     <input
                       type="email"
                       name="email"
                       value={formData.email}
                       onChange={handleChange}
-                      required
                       placeholder="e.g. john@example.com"
                       className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20 outline-none transition text-sm text-gray-800 placeholder:text-gray-400"
                     />
@@ -293,13 +296,14 @@ const ContactUs = () => {
                   {/* Phone */}
                   <div className="flex flex-col gap-1.5">
                     <label className="text-sm font-semibold text-gray-700">
-                      Phone Number
+                      Phone Number <span className="text-rose-500">*</span>
                     </label>
                     <input
                       type="tel"
                       name="phoneNo"
                       value={formData.phoneNo}
                       onChange={handleChange}
+                      required
                       maxLength="10"
                       placeholder="10-digit mobile number"
                       className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20 outline-none transition text-sm text-gray-800 placeholder:text-gray-400"
@@ -314,16 +318,22 @@ const ContactUs = () => {
                   {/* Address */}
                   <div className="flex flex-col gap-1.5">
                     <label className="text-sm font-semibold text-gray-700">
-                      Location / City
+                      Location / City <span className="text-rose-500">*</span>
                     </label>
                     <input
                       type="text"
                       name="address"
                       value={formData.address}
                       onChange={handleChange}
+                      required
                       placeholder="e.g. Sector 62, Noida"
                       className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20 outline-none transition text-sm text-gray-800 placeholder:text-gray-400"
                     />
+                    {errors.address && (
+                      <p className="text-rose-500 text-xs font-medium mt-0.5">
+                        {errors.address}
+                      </p>
+                    )}
                   </div>
                 </div>
 

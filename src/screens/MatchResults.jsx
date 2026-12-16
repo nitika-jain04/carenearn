@@ -514,7 +514,7 @@ export default function MatchResults() {
                     className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-[#112540] hover:bg-[#1E3A5F] text-white text-xs sm:text-sm font-bold transition-all shadow-xs cursor-pointer active:scale-95"
                   >
                     <FaComments />
-                    <span>Chat to see best fit</span>
+                    <span>Request to Connect</span>
                   </button>
 
                   {!isUnlocked ? (
