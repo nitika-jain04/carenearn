@@ -140,7 +140,12 @@ export function DiscoveryStepCard({
   );
 }
 
-export function AgeCategoryCardsGrid({ options, selectedIds, onSelect }) {
+export function AgeCategoryCardsGrid({
+  options,
+  selectedIds,
+  onSelect,
+  multiSelect = false,
+}) {
   const isSelected = (id) =>
     Array.isArray(selectedIds) ? selectedIds.includes(id) : selectedIds === id;
 
@@ -152,6 +157,8 @@ export function AgeCategoryCardsGrid({ options, selectedIds, onSelect }) {
           <button
             key={opt.id}
             type="button"
+            role={multiSelect ? "checkbox" : undefined}
+            aria-checked={multiSelect ? active : undefined}
             onClick={() => onSelect(opt.id)}
             className={`group flex flex-col overflow-hidden rounded-2xl border-2 text-left transition-all duration-200 cursor-pointer bg-white ${
               active ? opt.activeClass : opt.borderClass
@@ -171,10 +178,22 @@ export function AgeCategoryCardsGrid({ options, selectedIds, onSelect }) {
                   </p>
                 </div>
               </div>
-              {active && (
-                <span className={`w-6 h-6 rounded-full ${opt.checkBg} text-white flex items-center justify-center text-[11px] shrink-0 shadow-xs`}>
+              {multiSelect ? (
+                <span
+                  className={`w-5 h-5 rounded-md border-2 flex items-center justify-center text-[10px] shrink-0 transition-colors ${
+                    active
+                      ? `${opt.checkBg} border-transparent text-white shadow-xs`
+                      : "bg-white border-slate-300 text-transparent group-hover:border-slate-400"
+                  }`}
+                >
                   <FaCheck />
                 </span>
+              ) : (
+                active && (
+                  <span className={`w-6 h-6 rounded-full ${opt.checkBg} text-white flex items-center justify-center text-[11px] shrink-0 shadow-xs`}>
+                    <FaCheck />
+                  </span>
+                )
               )}
             </div>
           </button>

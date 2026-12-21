@@ -641,7 +641,7 @@ function FindJob() {
         );
         const updatedList = registeredUsers.map((u) =>
           String(u.id) === String(user.id) ||
-          (u.phoneNumber && u.phoneNumber === user.phoneNumber)
+            (u.phoneNumber && u.phoneNumber === user.phoneNumber)
             ? { ...u, opportunityForm: payload }
             : u
         );
@@ -823,12 +823,36 @@ function FindJob() {
         stepNumber={1}
         badgeVariant="rose"
         title="Who would you like to connect with?"
-        subtitle="Select one or more age groups you would enjoy engaging with."
+        subtitle="Check one, multiple, or all age categories you can offer services for."
+        rightBadge={
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                if (!ensureCanEdit()) return;
+                const allIds = AGE_CATEGORY_CARDS.map((c) => c.id);
+                setConnectWith(
+                  connectWith.length === allIds.length ? [] : allIds
+                );
+              }}
+              className="text-xs font-bold px-3 py-1.5 rounded-full border border-rose-200 bg-white text-[#E8436E] hover:bg-rose-50 transition-colors cursor-pointer"
+            >
+              {connectWith.length === AGE_CATEGORY_CARDS.length
+                ? "Clear all"
+                : "Select all"}
+            </button>
+            <span className="text-xs font-bold px-3.5 py-1.5 rounded-full bg-rose-50 text-[#E8436E] border border-rose-200/80">
+              {connectWith.length} / {AGE_CATEGORY_CARDS.length} selected
+            </span>
+          </div>
+        }
       >
         <AgeCategoryCardsGrid
           options={AGE_CATEGORY_CARDS}
           selectedIds={connectWith}
+          multiSelect
           onSelect={(id) => toggleItem(connectWith, setConnectWith, id)}
+          multiSelect
         />
       </DiscoveryStepCard>
 
@@ -846,24 +870,30 @@ function FindJob() {
           </span>
         }
       >
-        <SkillCategoryGrid
-          categories={filteredInterestCategories}
-          expandedCategory={expandedCategory}
-          onCategoryClick={handleCategoryPictureClick}
-          selectedItems={selectedInterests}
-          onToggleItem={(act) =>
-            toggleItem(selectedInterests, setSelectedInterests, act)
-          }
-          onSelectAll={selectAllInCategory}
-          onClearCategory={clearCategoryActivities}
-          customInputConfig={{
-            categoryId: "discovery-exploration",
-            triggerActivity: "Other interests or talents",
-            value: customOtherInterest,
-            onChange: (val) => handleTextChange(setCustomOtherInterest, val),
-            placeholder: "Tell us your other interests or talents...",
-          }}
-        />
+        {filteredInterestCategories.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-rose-200 bg-rose-50/40 p-6 text-center text-xs sm:text-sm text-slate-600">
+            Please select at least one age category in Step 1 to view and choose services.
+          </div>
+        ) : (
+          <SkillCategoryGrid
+            categories={filteredInterestCategories}
+            expandedCategory={expandedCategory}
+            onCategoryClick={handleCategoryPictureClick}
+            selectedItems={selectedInterests}
+            onToggleItem={(act) =>
+              toggleItem(selectedInterests, setSelectedInterests, act)
+            }
+            onSelectAll={selectAllInCategory}
+            onClearCategory={clearCategoryActivities}
+            customInputConfig={{
+              categoryId: "discovery-experiments",
+              triggerActivity: "Something else you would like to explore",
+              value: customOtherInterest,
+              onChange: (val) => handleTextChange(setCustomOtherInterest, val),
+              placeholder: "Tell us your other interests or talents...",
+            }}
+          />
+        )}
       </DiscoveryStepCard>
 
       {/* ══════════════════════════════════════════════════════════════
@@ -886,8 +916,8 @@ function FindJob() {
                   type="button"
                   onClick={() => handleSingleSelect(setParticipationMode, mode)}
                   className={`w-full text-left p-3.5 rounded-2xl border transition-all duration-200 cursor-pointer flex items-center justify-between text-xs sm:text-sm ${isSelected
-                      ? "bg-[#edf7f6] border-teal-400 text-teal-950 font-bold ring-2 ring-teal-200/80"
-                      : "bg-slate-50/80 border-slate-200/80 text-slate-700 hover:bg-slate-100/80"
+                    ? "bg-[#edf7f6] border-teal-400 text-teal-950 font-bold ring-2 ring-teal-200/80"
+                    : "bg-slate-50/80 border-slate-200/80 text-slate-700 hover:bg-slate-100/80"
                     }`}
                 >
                   <span>{mode}</span>

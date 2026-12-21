@@ -346,20 +346,21 @@ const CATEGORIES_BY_AGE = {
 };
 
 export function getCategoriesForAgeGroups(selectedGroups) {
+  if (Array.isArray(selectedGroups) && selectedGroups.length === 0) {
+    return [];
+  }
+
   const groups = Array.isArray(selectedGroups)
     ? selectedGroups
     : selectedGroups
       ? [selectedGroups]
       : ["Children"];
 
-  if (groups.length === 0 || groups.includes("Everyone")) {
-    return CATEGORIES_BY_AGE.Everyone;
-  }
   if (groups.length === 1 && CATEGORIES_BY_AGE[groups[0]]) {
     return CATEGORIES_BY_AGE[groups[0]];
   }
 
-  // Merge multiple selected groups (e.g., Children + Seniors) preserving order
+  // Merge multiple selected groups (e.g., Children + Seniors + Everyone) preserving order
   const primary = CATEGORIES_BY_AGE[groups[0]] || CATEGORIES_BY_AGE.Everyone;
   return primary.map((cat) => {
     const mergedActivities = new Set(cat.activities);
