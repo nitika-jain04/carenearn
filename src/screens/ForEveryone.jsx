@@ -1,7 +1,9 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useSelector } from "react-redux";
 import Navbar from "../components/Navbar";
 import Footer from "../components/footer";
+import AuthPromptModal from "../components/AuthPromptModal";
 import {
   FaArrowRight,
   FaHeart,
@@ -115,7 +117,17 @@ const quickActions = [
 // ─── Main Component ──────────────────────────────────────────────────────────
 export default function ForEveryone() {
   const navigate = useNavigate();
+  const isLoggedIn = useSelector((state) => state.login.login);
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [showAuthModal, setShowAuthModal] = useState(false);
+
+  const requireAuth = (action) => {
+    if (!isLoggedIn) {
+      setShowAuthModal(true);
+      return;
+    }
+    action();
+  };
 
   return (
     <div className="flex flex-col min-h-screen bg-white font-sans overflow-x-hidden">
@@ -263,7 +275,11 @@ export default function ForEveryone() {
 
               {/* Explore All pill — matches the image: outlined pill with arrow */}
               <button
-                onClick={() => navigate("/caretakers", { state: { category: "Activities" } })}
+                onClick={() =>
+                  requireAuth(() =>
+                    navigate("/caretakers", { state: { category: "Activities" } })
+                  )
+                }
                 className="inline-flex items-center gap-2 px-5 py-2 mt-5 rounded-full border-2 border-purple-300 bg-white text-purple-700 font-bold text-xs hover:bg-purple-50 active:scale-95 transition-all w-fit shadow-2xs"
               >
                 Explore All <FaArrowRight className="text-[9px]" />
@@ -276,142 +292,167 @@ export default function ForEveryone() {
                 <div
                   key={idx}
                   onClick={() =>
-                    navigate("/caretakers", {
-                      state: { searchCriteria: card.title, category: "Activities" },
-                    })
+                    requireAuth(() =>
+                      navigate("/caretakers", {
+                        state: { searchCriteria: card.title, category: "Activities" },
+                      })
+                    )
                   }
-                  className="group bg-white rounded-2xl p-2 flex flex-col items-center text-center shadow-xs border border-purple-100/60 hover:shadow-md hover:-translate-y-1 transition-all duration-200 cursor-pointer"
+              className="group bg-white rounded-2xl p-2 flex flex-col items-center text-center shadow-xs border border-purple-100/60 hover:shadow-md hover:-translate-y-1 transition-all duration-200 cursor-pointer"
                 >
-                  {/* Photo */}
-                  <div className="w-full aspect-[4/3] rounded-xl overflow-hidden bg-slate-100 shadow-2xs">
-                    <img
-                      src={card.image}
-                      alt={card.title}
-                      loading="lazy"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
-                  </div>
+              {/* Photo */}
+              <div className="w-full aspect-[4/3] rounded-xl overflow-hidden bg-slate-100 shadow-2xs">
+                <img
+                  src={card.image}
+                  alt={card.title}
+                  loading="lazy"
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                />
+              </div>
 
-                  {/* Floating circular badge */}
-                  <div
-                    className={`-mt-3.5 mb-2 w-7 h-7 sm:w-8 sm:h-8 rounded-full ${card.iconBg} ${card.iconColor} flex items-center justify-center text-xs border-2 border-white shadow-xs group-hover:scale-110 transition-transform`}
-                  >
-                    {card.icon}
-                  </div>
+              {/* Floating circular badge */}
+              <div
+                className={`-mt-3.5 mb-2 w-7 h-7 sm:w-8 sm:h-8 rounded-full ${card.iconBg} ${card.iconColor} flex items-center justify-center text-xs border-2 border-white shadow-xs group-hover:scale-110 transition-transform`}
+              >
+                {card.icon}
+              </div>
 
-                  <h3 className="font-bold text-xs sm:text-[13px] text-slate-900 leading-tight">
-                    {card.title}
-                  </h3>
-                  <p className="text-[11px] text-slate-500 leading-snug mt-1.5">
-                    {card.desc}
-                  </p>
-                </div>
+              <h3 className="font-bold text-xs sm:text-[13px] text-slate-900 leading-tight">
+                {card.title}
+              </h3>
+              <p className="text-[11px] text-slate-500 leading-snug mt-1.5">
+                {card.desc}
+              </p>
+            </div>
               ))}
-            </div>
-
-            {/* ── "Do What They Love" card — right column ── */}
-            <div
-              onClick={() => navigate("/caretakers", { state: { category: "Activities" } })}
-              className="lg:w-[150px] xl:w-[160px] shrink-0 bg-[#fef1f3] rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-xs border border-rose-200/70 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 cursor-pointer group"
-            >
-              <div>
-                <div className="flex items-center gap-2 text-rose-500 mb-3">
-                  <FaRegHeart className="text-base" />
-                  <span className="font-bold text-sm text-rose-600 leading-tight">
-                    Do What They Love
-                  </span>
-                </div>
-                <p className="text-[11px] text-slate-600 leading-relaxed">
-                  Whether it's gardening, music, cooking, reading, sports or simply
-                  talking — connections begin with shared interests.
-                </p>
-              </div>
-              <div className="pt-3">
-                <span className="text-rose-500 text-sm group-hover:translate-x-1 inline-block transition-transform">
-                  &rarr;
-                </span>
-              </div>
-            </div>
-
-          </div>
-        </section>
-
-        {/* ═══════════════════════════════════════════════════════════════════
-            GREEN BANNER — "Two needs. One meaningful connection."
-            ═══════════════════════════════════════════════════════════════════ */}
-        <div className="bg-[#e9f5f0] border border-emerald-200/60 rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row items-center justify-between gap-4 shadow-2xs">
-          {/* Left: icon + title */}
-          <div className="flex items-center gap-3 shrink-0">
-            <div className="text-emerald-700 text-2xl">
-              <FaSeedling />
-            </div>
-            <h3 className="font-bold text-slate-900 text-sm sm:text-base whitespace-nowrap">
-              Two needs. One meaningful connection.
-            </h3>
           </div>
 
-          {/* Centre: divider + text */}
-          <div className="hidden md:block w-px h-10 bg-emerald-200 shrink-0" />
-          <div className="text-slate-600 text-[11px] sm:text-xs text-center md:text-left leading-relaxed flex-1">
-            <p>Families need trusted support. Skilled, caring individuals need meaningful opportunities.</p>
-            <p className="font-medium text-slate-700">
-              CareNearn brings them together — for a better, brighter tomorrow.
-            </p>
-          </div>
 
-          {/* Right: CTA */}
-          <button
-            onClick={() => navigate("/about-us")}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#1e6153] hover:bg-[#164d42] active:scale-95 text-white text-xs sm:text-sm font-semibold shadow-xs transition-all shrink-0 whitespace-nowrap"
-          >
-            Learn More <FaArrowRight className="text-[10px]" />
-          </button>
         </div>
+      </section>
 
-        {/* ═══════════════════════════════════════════════════════════════════
+
+
+      {/* ═══════════════════════════════════════════════════════════════════
             BOTTOM QUICK-ACTION STRIP
             ═══════════════════════════════════════════════════════════════════ */}
-        <div className="bg-white border border-slate-100 rounded-2xl shadow-2xs px-4 sm:px-6 py-4">
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-            {quickActions.map((item, i) => (
-              <button
-                key={i}
-                onClick={() => {
-                  if (item.title === "Create a Group") setShowCreateModal(true);
-                  else if (item.title === "Find an Activity")
-                    navigate("/caretakers", { state: { category: "Activities" } });
-                  else if (item.title === "Join a Group") setShowCreateModal(true);
-                }}
-                className="flex items-start gap-3 group hover:bg-slate-50 rounded-xl p-2 transition-colors text-left"
+      <div className="bg-white border border-slate-100 rounded-2xl shadow-2xs px-4 sm:px-6 py-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+          {quickActions.map((item, i) => (
+            <button
+              key={i}
+              onClick={() => {
+                if (item.title === "Create a Group") {
+                  requireAuth(() => setShowCreateModal(true));
+                } else if (item.title === "Find an Activity") {
+                  requireAuth(() =>
+                    navigate("/caretakers", { state: { category: "Activities" } })
+                  );
+                } else if (item.title === "Join a Group") {
+                  requireAuth(() => setShowCreateModal(true));
+                }
+              }}
+              className="flex items-start gap-3 group hover:bg-slate-50 rounded-xl p-2 transition-colors text-left"
+            >
+              {/* Circle icon */}
+              <div
+                className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full ${item.iconBg} ${item.iconColor} flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform`}
               >
-                {/* Circle icon */}
-                <div
-                  className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full ${item.iconBg} ${item.iconColor} flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform`}
-                >
-                  {item.icon}
-                </div>
-                <div>
-                  <p className="font-bold text-slate-900 text-xs sm:text-[13px] leading-tight">
-                    {item.title}
-                  </p>
-                  <p className="text-[11px] text-slate-500 leading-snug mt-0.5">
-                    {item.desc}
-                  </p>
-                </div>
-              </button>
-            ))}
+                {item.icon}
+              </div>
+              <div>
+                <p className="font-bold text-slate-900 text-xs sm:text-[13px] leading-tight">
+                  {item.title}
+                </p>
+                <p className="text-[11px] text-slate-500 leading-snug mt-0.5">
+                  {item.desc}
+                </p>
+              </div>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* ═══════════════════════════════════════════════════════════════════
+            GREEN BANNER — "Two needs. One meaningful connection."
+            ═══════════════════════════════════════════════════════════════════ */}
+      <div className="bg-[#e9f5f0] border border-emerald-200/60 rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row items-center justify-between gap-4 shadow-2xs">
+        {/* Left: icon + title */}
+        <div className="flex items-center gap-3 shrink-0">
+          <div className="text-emerald-700 text-2xl">
+            <FaSeedling />
           </div>
+          <h3 className="font-bold text-slate-900 text-sm sm:text-base whitespace-nowrap">
+            Two needs. One meaningful connection.
+          </h3>
         </div>
 
-      </main>
+        {/* Centre: divider + text */}
+        <div className="hidden md:block w-px h-10 bg-emerald-200 shrink-0" />
+        <div className="text-slate-600 text-[11px] sm:text-xs text-center md:text-left leading-relaxed flex-1">
+          <p>Families need trusted support. Skilled, caring individuals need meaningful opportunities.</p>
+          <p className="font-medium text-slate-700">
+            CareNearn brings them together — for a better, brighter tomorrow.
+          </p>
+        </div>
 
-      {/* ─── Create Group Modal ─── */}
-      {showCreateModal && (
-        <CreateGroupModal onClose={() => setShowCreateModal(false)} />
-      )}
+
+
+        {/* Right: CTA */}
+        <button
+          onClick={() => navigate("/about-us")}
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#1e6153] hover:bg-[#164d42] active:scale-95 text-white text-xs sm:text-sm font-semibold shadow-xs transition-all shrink-0 whitespace-nowrap"
+        >
+          Learn More <FaArrowRight className="text-[10px]" />
+        </button>
+      </div>
+
+      {/* ── "Do What They Love" card — right column ── */}
+      <div
+        onClick={() =>
+          requireAuth(() =>
+            navigate("/caretakers", { state: { category: "Activities" } })
+          )
+        }
+        className="lg:w-[150px] xl:w-[160px] shrink-0 bg-[#fef1f3] rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-xs border border-rose-200/70 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 cursor-pointer group"
+      >
+        <div>
+          <div className="flex items-center gap-2 text-rose-500 mb-3">
+            <FaRegHeart className="text-base" />
+            <span className="font-bold text-sm text-rose-600 leading-tight">
+              Do What They Love
+            </span>
+          </div>
+          <p className="text-[11px] text-slate-600 leading-relaxed">
+            Whether it's gardening, music, cooking, reading, sports or simply
+            talking — connections begin with shared interests.
+          </p>
+        </div>
+        <div className="pt-3">
+          <span className="text-rose-500 text-sm group-hover:translate-x-1 inline-block transition-transform">
+            &rarr;
+          </span>
+        </div>
+      </div>
+
+    </main>
+
+      {/* ─── Create Group Modal ─── */ }
+  {
+    showCreateModal && (
+      <CreateGroupModal onClose={() => setShowCreateModal(false)} />
+    )
+  }
+
+      <AuthPromptModal
+        isOpen={showAuthModal}
+        onClose={() => setShowAuthModal(false)}
+        title="Register to Connect with Others"
+        message="You can scroll and explore For Everyone as a guest. To create or join groups and connect with members, please register first—or log in if you have already signed up."
+      />
 
       <Footer />
-    </div>
+    </div >
   );
 }
 

@@ -1,12 +1,31 @@
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { Navigate, useNavigate } from "react-router-dom";
 import { updateProfile } from "../../store/actions/index.js";
 import Navbar from "../components/Navbar";
 import Footer from "../components/footer";
 
+const getOpportunityFormForUser = (data) => {
+  if (!data) return null;
+  if (data.opportunityForm) return data.opportunityForm;
+  const userKey = String(
+    data.id || data.phoneNumber || data.email || data.emailId || ""
+  );
+  if (!userKey) return null;
+  try {
+    const raw = localStorage.getItem(`careGiverOpportunityForm_${userKey}`);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+};
+
 function MyProfile() {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const isLoggedIn = useSelector((state) => state.login.login);
   const [initialProfile, setInitialProfile] = useState(null);
+  const [opportunityForm, setOpportunityForm] = useState(null);
   const profile = useSelector((state) => state.user.profile);
   const [isEditing, setIsEditing] = useState(false);
   const [activeTab, setActiveTab] = useState("personal"); // personal | professional | services | bookings
@@ -41,10 +60,11 @@ function MyProfile() {
 
       if (data) {
         setInitialProfile({ ...data });
+        setOpportunityForm(getOpportunityFormForUser(data));
         setFormData({
           name: data.name || "",
           phoneNumber: data.phoneNumber || "",
-          emailId: data.emailId || "",
+          emailId: data.emailId || data.email || "",
           address: data.address || "",
           pincode: data.pincode || "",
           dateOfBirth: data.dateOfBirth || "",
@@ -156,9 +176,10 @@ function MyProfile() {
       // =========================================================================
       */
 
-      // Client-side local update bypass
+      // Client-side local update bypass — preserve existing fields like opportunityForm
+      const baseProfile = initialProfile || profile || {};
       const merged = {
-        ...(profile || {}),
+        ...baseProfile,
         ...formData,
         picture: formData.imageUrl,
       };
@@ -179,6 +200,7 @@ function MyProfile() {
         if (!updated) return; // validation error
 
         localStorage.setItem("user", JSON.stringify(updated));
+        setInitialProfile(updated);
         dispatch(updateProfile(updated));
 
         setIsEditing(false);
@@ -215,15 +237,28 @@ function MyProfile() {
     }
   };
 
+  const isCareGiver = formData.userTypes.some((t) => {
+    const normalized = String(t || "").toLowerCase();
+    return (
+      normalized === "care giver" ||
+      normalized === "caregiver" ||
+      normalized === "both"
+    );
+  });
+
+  if (!isLoggedIn || !localStorage.getItem("user")) {
+    return <Navigate to="/login" replace />;
+  }
+
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 font-sans">
       <Navbar />
 
       <main className="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        
+
         {/* ── Hero Profile Header Card ───────────────────────────────────────── */}
         <div className="bg-white rounded-3xl shadow-lg shadow-gray-200/50 border border-gray-100 overflow-hidden mb-8 relative">
-          
+
           {/* Top Banner Gradient */}
           <div className="h-36 sm:h-48 bg-gradient-to-r from-rose-500 via-pink-500 to-rose-600 relative overflow-hidden">
             <div className="absolute -top-24 -right-24 w-72 h-72 bg-white/10 rounded-full blur-2xl pointer-events-none" />
@@ -232,7 +267,7 @@ function MyProfile() {
 
           {/* Profile Picture & Main Details Row */}
           <div className="px-6 sm:px-10 pb-6 relative flex flex-col sm:flex-row items-center sm:items-end justify-between gap-4 -mt-16 sm:-mt-20">
-            
+
             <div className="flex flex-col sm:flex-row items-center sm:items-end gap-5 text-center sm:text-left">
               {/* Profile Avatar */}
               <div className="relative group">
@@ -283,6 +318,22 @@ function MyProfile() {
                 <p className="text-gray-500 font-medium text-sm">
                   {formData.profession || "Community Member"}
                 </p>
+
+                {initialProfile?.careNearnIds?.length > 0 && (
+                  <div className="flex flex-wrap items-center justify-center sm:justify-start gap-1.5 pt-1">
+                    <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">
+                      ID:
+                    </span>
+                    {initialProfile.careNearnIds.map((id) => (
+                      <span
+                        key={id}
+                        className="px-2.5 py-0.5 rounded-md text-xs font-mono font-bold bg-slate-100 text-slate-800 border border-slate-200"
+                      >
+                        {id}
+                      </span>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
 
@@ -292,11 +343,10 @@ function MyProfile() {
                 type="button"
                 onClick={handleEditClick}
                 disabled={isLoading}
-                className={`w-full sm:w-auto px-6 py-2.5 rounded-xl font-bold text-sm shadow-md transition-all cursor-pointer ${
-                  isEditing
+                className={`w-full sm:w-auto px-6 py-2.5 rounded-xl font-bold text-sm shadow-md transition-all cursor-pointer ${isEditing
                     ? "bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-600/20"
                     : "bg-gradient-to-r from-rose-500 to-pink-500 hover:shadow-lg text-white shadow-rose-500/25 hover:scale-105 active:scale-100"
-                } ${isLoading ? "opacity-70 cursor-not-allowed" : ""}`}
+                  } ${isLoading ? "opacity-70 cursor-not-allowed" : ""}`}
               >
                 {isLoading ? (
                   <span className="flex items-center gap-2">
@@ -360,11 +410,10 @@ function MyProfile() {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap transition-all cursor-pointer ${
-                activeTab === tab.id
+              className={`px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap transition-all cursor-pointer ${activeTab === tab.id
                   ? "bg-rose-50 text-rose-600 shadow-xs border border-rose-200/60"
                   : "text-gray-600 hover:text-rose-600 hover:bg-white"
-              }`}
+                }`}
             >
               {tab.label}
             </button>
@@ -373,7 +422,7 @@ function MyProfile() {
 
         {/* ── Tab Content ───────────────────────────────────────────────────── */}
         <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-gray-100">
-          
+
           {/* TAB 1: Personal Details */}
           {activeTab === "personal" && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
@@ -387,11 +436,10 @@ function MyProfile() {
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   placeholder="e.g. Priya Sharma"
-                  className={`w-full px-4 py-2.5 rounded-xl border text-sm transition-all ${
-                    isEditing
+                  className={`w-full px-4 py-2.5 rounded-xl border text-sm transition-all ${isEditing
                       ? "border-rose-300 focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 bg-white"
                       : "border-gray-200 bg-slate-50 text-gray-800"
-                  }`}
+                    }`}
                 />
               </div>
 
@@ -405,11 +453,10 @@ function MyProfile() {
                   value={formData.phoneNumber}
                   onChange={(e) => setFormData({ ...formData, phoneNumber: e.target.value })}
                   placeholder="10 digit number"
-                  className={`w-full px-4 py-2.5 rounded-xl border text-sm transition-all ${
-                    isEditing
+                  className={`w-full px-4 py-2.5 rounded-xl border text-sm transition-all ${isEditing
                       ? "border-rose-300 focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 bg-white"
                       : "border-gray-200 bg-slate-50 text-gray-800"
-                  }`}
+                    }`}
                 />
               </div>
 
@@ -423,11 +470,10 @@ function MyProfile() {
                   value={formData.emailId}
                   onChange={(e) => setFormData({ ...formData, emailId: e.target.value })}
                   placeholder="name@example.com"
-                  className={`w-full px-4 py-2.5 rounded-xl border text-sm transition-all ${
-                    isEditing
+                  className={`w-full px-4 py-2.5 rounded-xl border text-sm transition-all ${isEditing
                       ? "border-rose-300 focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 bg-white"
                       : "border-gray-200 bg-slate-50 text-gray-800"
-                  }`}
+                    }`}
                 />
               </div>
 
@@ -440,11 +486,10 @@ function MyProfile() {
                   disabled={!isEditing}
                   value={formData.dateOfBirth}
                   onChange={(e) => setFormData({ ...formData, dateOfBirth: e.target.value })}
-                  className={`w-full px-4 py-2.5 rounded-xl border text-sm transition-all ${
-                    isEditing
+                  className={`w-full px-4 py-2.5 rounded-xl border text-sm transition-all ${isEditing
                       ? "border-rose-300 focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 bg-white"
                       : "border-gray-200 bg-slate-50 text-gray-800"
-                  }`}
+                    }`}
                 />
               </div>
 
@@ -459,11 +504,10 @@ function MyProfile() {
                     value={formData.address}
                     onChange={(e) => setFormData({ ...formData, address: e.target.value })}
                     placeholder="House No., Street, Locality"
-                    className={`w-full px-4 py-2.5 rounded-xl border text-sm transition-all ${
-                      isEditing
+                    className={`w-full px-4 py-2.5 rounded-xl border text-sm transition-all ${isEditing
                         ? "border-rose-300 focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 bg-white"
                         : "border-gray-200 bg-slate-50 text-gray-800"
-                    }`}
+                      }`}
                   />
                 </div>
 
@@ -477,11 +521,10 @@ function MyProfile() {
                     value={formData.pincode}
                     onChange={(e) => setFormData({ ...formData, pincode: e.target.value })}
                     placeholder="6 digit pincode"
-                    className={`w-full px-4 py-2.5 rounded-xl border text-sm transition-all ${
-                      isEditing
+                    className={`w-full px-4 py-2.5 rounded-xl border text-sm transition-all ${isEditing
                         ? "border-rose-300 focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 bg-white"
                         : "border-gray-200 bg-slate-50 text-gray-800"
-                    }`}
+                      }`}
                   />
                 </div>
               </div>
@@ -502,11 +545,10 @@ function MyProfile() {
                     value={formData.profession}
                     onChange={(e) => setFormData({ ...formData, profession: e.target.value })}
                     placeholder="e.g. Senior Care Specialist, Tutor"
-                    className={`w-full px-4 py-2.5 rounded-xl border text-sm transition-all ${
-                      isEditing
+                    className={`w-full px-4 py-2.5 rounded-xl border text-sm transition-all ${isEditing
                         ? "border-rose-300 focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 bg-white"
                         : "border-gray-200 bg-slate-50 text-gray-800"
-                    }`}
+                      }`}
                   />
                 </div>
 
@@ -522,11 +564,10 @@ function MyProfile() {
                       setFormData({ ...formData, educationalQualifications: e.target.value })
                     }
                     placeholder="e.g. B.Sc Nursing, M.A. Psychology"
-                    className={`w-full px-4 py-2.5 rounded-xl border text-sm transition-all ${
-                      isEditing
+                    className={`w-full px-4 py-2.5 rounded-xl border text-sm transition-all ${isEditing
                         ? "border-rose-300 focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 bg-white"
                         : "border-gray-200 bg-slate-50 text-gray-800"
-                    }`}
+                      }`}
                   />
                 </div>
               </div>
@@ -541,11 +582,10 @@ function MyProfile() {
                   value={formData.reasonToJoin}
                   onChange={(e) => setFormData({ ...formData, reasonToJoin: e.target.value })}
                   placeholder="Tell us what motivates you to share care or offer support..."
-                  className={`w-full px-4 py-2.5 rounded-xl border text-sm transition-all ${
-                    isEditing
+                  className={`w-full px-4 py-2.5 rounded-xl border text-sm transition-all ${isEditing
                       ? "border-rose-300 focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 bg-white"
                       : "border-gray-200 bg-slate-50 text-gray-800"
-                  }`}
+                    }`}
                 />
               </div>
             </div>
@@ -554,14 +594,150 @@ function MyProfile() {
           {/* TAB 3: Services Offered */}
           {activeTab === "services" && (
             <div className="space-y-6">
-              <div className="flex items-center justify-between">
-                <h3 className="font-bold text-gray-900 text-sm">Active Services List</h3>
-                <span className="text-xs text-rose-600 font-semibold bg-rose-50 px-2.5 py-1 rounded-md">
-                  {formData.purposes?.length || 0} Categories Selected
-                </span>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h3 className="font-bold text-gray-900 text-sm">Active Services List</h3>
+                  {opportunityForm?.updatedAt && (
+                    <p className="text-xs text-gray-500 mt-0.5">
+                      Find Opportunity form last saved on{" "}
+                      {new Date(opportunityForm.updatedAt).toLocaleString()}
+                    </p>
+                  )}
+                </div>
+                <div className="flex items-center gap-2">
+                  {isCareGiver && (
+                    <button
+                      type="button"
+                      onClick={() => navigate("/find-job")}
+                      className="px-3.5 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 transition-colors cursor-pointer"
+                    >
+                      {opportunityForm ? "✏️ Edit in Find Opportunity" : "➕ Fill Find Opportunity"}
+                    </button>
+                  )}
+                </div>
               </div>
 
-              {formData.purposes && formData.purposes.length > 0 ? (
+              {opportunityForm && (
+                <div className="space-y-4 p-5 bg-slate-50 rounded-2xl border border-slate-200/80">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h4 className="font-bold text-xs text-rose-600 uppercase tracking-wide">
+                      Care Giver · Find Opportunity Service Details
+                    </h4>
+                    <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                      Saved
+                    </span>
+                  </div>
+
+                  {opportunityForm.connectWith?.length > 0 && (
+                    <div className="space-y-1.5">
+                      <p className="text-xs font-semibold text-gray-600">Connect With</p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {opportunityForm.connectWith.map((group) => (
+                          <span
+                            key={group}
+                            className="px-2.5 py-1 bg-white text-gray-800 border border-gray-200 rounded-lg text-xs font-semibold"
+                          >
+                            {group}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {(opportunityForm.selectedInterests?.length > 0 ||
+                    opportunityForm.customOtherInterest) && (
+                    <div className="space-y-1.5">
+                      <p className="text-xs font-semibold text-gray-600">
+                        Interests & Activities ({opportunityForm.selectedInterests?.length || 0})
+                      </p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {opportunityForm.selectedInterests?.map((interest) => (
+                          <span
+                            key={interest}
+                            className="px-2.5 py-1 bg-white text-gray-800 border border-gray-200 rounded-lg text-xs font-semibold"
+                          >
+                            ✓ {interest}
+                          </span>
+                        ))}
+                        {opportunityForm.customOtherInterest && (
+                          <span className="px-2.5 py-1 bg-rose-50 text-rose-800 border border-rose-200 rounded-lg text-xs font-semibold">
+                            Other: {opportunityForm.customOtherInterest}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-1">
+                    {opportunityForm.participationMode && (
+                      <div className="bg-white p-3 rounded-xl border border-gray-200/80">
+                        <p className="text-[11px] font-bold text-gray-400 uppercase">Participation</p>
+                        <p className="text-xs font-semibold text-gray-800 mt-0.5">
+                          {opportunityForm.participationMode}
+                        </p>
+                      </div>
+                    )}
+                    {opportunityForm.engagementType && (
+                      <div className="bg-white p-3 rounded-xl border border-gray-200/80">
+                        <p className="text-[11px] font-bold text-gray-400 uppercase">Engagement</p>
+                        <p className="text-xs font-semibold text-gray-800 mt-0.5">
+                          {opportunityForm.engagementType} · {opportunityForm.preferredDays}
+                        </p>
+                      </div>
+                    )}
+                    {opportunityForm.timeContribution && (
+                      <div className="bg-white p-3 rounded-xl border border-gray-200/80">
+                        <p className="text-[11px] font-bold text-gray-400 uppercase">Availability & Payment</p>
+                        <p className="text-xs font-semibold text-gray-800 mt-0.5">
+                          {opportunityForm.timeContribution} · {opportunityForm.paymentPreference}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+
+                  {opportunityForm.selectedContributions?.length > 0 && (
+                    <div className="space-y-1.5">
+                      <p className="text-xs font-semibold text-gray-600">Ways to Contribute</p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {opportunityForm.selectedContributions.map((item) => (
+                          <span
+                            key={item}
+                            className="px-2.5 py-1 bg-white text-gray-800 border border-gray-200 rounded-lg text-xs font-medium"
+                          >
+                            {item}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {(opportunityForm.selectedExperiences?.length > 0 ||
+                    opportunityForm.experienceDetails) && (
+                    <div className="space-y-1.5">
+                      <p className="text-xs font-semibold text-gray-600">Experience</p>
+                      {opportunityForm.selectedExperiences?.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5">
+                          {opportunityForm.selectedExperiences.map((exp) => (
+                            <span
+                              key={exp}
+                              className="px-2.5 py-1 bg-white text-gray-800 border border-gray-200 rounded-lg text-xs font-medium"
+                            >
+                              {exp}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                      {opportunityForm.experienceDetails && (
+                        <p className="text-xs text-gray-700 bg-white p-3 rounded-xl border border-gray-200/80">
+                          {opportunityForm.experienceDetails}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {formData.purposes && formData.purposes.length > 0 && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {formData.purposes.map((purpose, idx) => (
                     <div
@@ -586,12 +762,25 @@ function MyProfile() {
                     </div>
                   ))}
                 </div>
-              ) : (
-                <div className="text-center py-10 bg-slate-50 rounded-2xl border border-dashed border-gray-200">
+              )}
+
+              {!opportunityForm && (!formData.purposes || formData.purposes.length === 0) && (
+                <div className="text-center py-10 bg-slate-50 rounded-2xl border border-dashed border-gray-200 space-y-3">
                   <p className="text-gray-500 text-sm">No custom services saved yet.</p>
-                  <p className="text-gray-400 text-xs mt-1">
-                    Search or select services on Find Help / Find a Job to automatically update your preferences.
+                  <p className="text-gray-400 text-xs">
+                    {isCareGiver
+                      ? "Fill out the Find Opportunity form to save the care services you provide."
+                      : "Select services on Find Care to update your preferences."}
                   </p>
+                  {isCareGiver && (
+                    <button
+                      type="button"
+                      onClick={() => navigate("/find-job")}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 transition-colors cursor-pointer"
+                    >
+                      Go to Find Opportunity
+                    </button>
+                  )}
                 </div>
               )}
             </div>
@@ -625,7 +814,7 @@ function MyProfile() {
 
       <Footer />
     </div>
-  );
+        );
 }
 
-export default MyProfile;
+        export default MyProfile;

@@ -1,13 +1,21 @@
 import React, { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { useSelector } from "react-redux";
+import AuthPromptModal from "../components/AuthPromptModal";
+import { getAllNurturers } from "../data/matchDirectory";
 import {
   DiscoveryPageShell,
   DiscoveryHero,
   DiscoveryStepCard,
+  AgeCategoryCardsGrid,
   SkillCategoryGrid,
   DiscoveryCtaBar,
   DiscoveryPhilosophyBanner,
 } from "../components/CareDiscoveryTemplate";
+import {
+  AGE_CATEGORY_CARDS,
+  getCategoriesForAgeGroups,
+} from "../data/ageCategoryServices";
 import {
   FaChild,
   FaUserFriends,
@@ -182,6 +190,137 @@ const ageGroupOptions = [
   "60+ years",
   "Mixed ages",
 ];
+
+const DEFAULT_AGE_BY_TARGET = {
+  Child: "5–12 years",
+  Senior: "60+ years",
+  Adult: "19–59 years",
+  Family: "Mixed ages",
+};
+
+const AGE_GROUP_ALLOWED_ACTIVITIES = {
+  "Under 5 years": new Set([
+    "Indoor games — chess, Ludo, snakes and ladders",
+    "Jigsaw puzzles — regular and 3D",
+    "Music",
+    "Dance",
+    "Painting and drawing",
+    "Creative arts and crafts",
+    "Creative expression in any field",
+    "LEGO and construction",
+    "Food and cooking activities",
+    "Reading books",
+    "Reading aloud to children or seniors",
+    "Discover and learn",
+    "Explore nature and the world",
+    "Something else you would like to explore",
+  ]),
+  "5–12 years": new Set([
+    "Outdoor sports — badminton, tennis, swimming",
+    "Indoor games — chess, Ludo, snakes and ladders",
+    "Jigsaw puzzles — regular and 3D",
+    "Mathematical and logic puzzles",
+    "Card games",
+    "Music",
+    "Dance",
+    "Theatre and drama",
+    "Painting and drawing",
+    "Creative arts and crafts",
+    "Creative expression in any field",
+    "Create computer games",
+    "LEGO and construction",
+    "Explore electronic items",
+    "Build and invent things",
+    "Food and cooking activities",
+    "Reading books",
+    "Reading aloud to children or seniors",
+    "Creative writing",
+    "Writing and publishing stories",
+    "Discover and learn",
+    "Conduct experiments",
+    "Explore nature and the world",
+    "Science projects",
+    "Make projects — e.g. create your own vacuum cleaner",
+    "Hands-on problem-solving and innovation",
+    "Something else you would like to explore",
+  ]),
+  "13–18 years": new Set([
+    "Outdoor sports — badminton, tennis, swimming",
+    "Indoor games — chess, Ludo, snakes and ladders",
+    "Jigsaw puzzles — regular and 3D",
+    "Mathematical and logic puzzles",
+    "Card games",
+    "Music",
+    "Dance",
+    "Theatre and drama",
+    "Painting and drawing",
+    "Creative arts and crafts",
+    "Creative expression in any field",
+    "Create computer games",
+    "Create apps",
+    "LEGO and construction",
+    "Explore electronic items",
+    "Build and invent things",
+    "Food and cooking activities",
+    "Reading books",
+    "Book clubs",
+    "Creative writing",
+    "Writing and publishing stories",
+    "Discover and learn",
+    "Conduct experiments",
+    "Explore nature and the world",
+    "Science projects",
+    "Make projects — e.g. create your own vacuum cleaner",
+    "Hands-on problem-solving and innovation",
+    "Something else you would like to explore",
+  ]),
+  "19–59 years": new Set([
+    "Outdoor sports — badminton, tennis, swimming",
+    "Indoor games — chess, Ludo, snakes and ladders",
+    "Jigsaw puzzles — regular and 3D",
+    "Mathematical and logic puzzles",
+    "Card games",
+    "Music",
+    "Dance",
+    "Theatre and drama",
+    "Painting and drawing",
+    "Creative arts and crafts",
+    "Creative expression in any field",
+    "Create computer games",
+    "Create apps",
+    "Explore electronic items",
+    "Build and invent things",
+    "Food and cooking activities",
+    "Reading books",
+    "Book clubs",
+    "Creative writing",
+    "Writing and publishing stories",
+    "Discover and learn",
+    "Explore nature and the world",
+    "Hands-on problem-solving and innovation",
+    "Something else you would like to explore",
+  ]),
+  "60+ years": new Set([
+    "Indoor games — chess, Ludo, snakes and ladders",
+    "Jigsaw puzzles — regular and 3D",
+    "Mathematical and logic puzzles",
+    "Card games",
+    "Music",
+    "Painting and drawing",
+    "Creative arts and crafts",
+    "Creative expression in any field",
+    "Explore electronic items",
+    "Food and cooking activities",
+    "Reading books",
+    "Reading aloud to children or seniors",
+    "Book clubs",
+    "Creative writing",
+    "Writing and publishing stories",
+    "Discover and learn",
+    "Explore nature and the world",
+    "Something else you would like to explore",
+  ]),
+};
 
 // ─── Connection Mode Options ──────────────────────────────────────────────────
 const connectionModes = [
@@ -364,15 +503,14 @@ const mockNurturers = [
 export default function FindHelp() {
   const navigate = useNavigate();
   const resultsRef = useRef(null);
+  const isLoggedIn = useSelector((state) => state.login.login);
+  const [showAuthModal, setShowAuthModal] = useState(false);
 
   // ─── Filter States ─────────────────────────────────────────────────────────
-  const [supportFor, setSupportFor] = useState("Child");
-  const [ageGroup, setAgeGroup] = useState("5–12 years");
-  const [selectedActivities, setSelectedActivities] = useState([
-    "Indoor games — chess, Ludo, snakes and ladders",
-    "LEGO and construction",
-  ]);
-  const [expandedCategory, setExpandedCategory] = useState("games-puzzles");
+  const [supportFor, setSupportFor] = useState("Children");
+  const [ageGroup, setAgeGroup] = useState("6 months to 12 years");
+  const [selectedActivities, setSelectedActivities] = useState([]);
+  const [expandedCategory, setExpandedCategory] = useState(null);
   const [customExplorationText, setCustomExplorationText] = useState("");
   const [connectionMode, setConnectionMode] = useState("Either — online or in person");
   const [frequency, setFrequency] = useState("Regular engagement");
@@ -388,6 +526,29 @@ export default function FindHelp() {
   const [chatInput, setChatInput] = useState("");
   const [copiedId, setCopiedId] = useState(null);
   const [chatMessages, setChatMessages] = useState({});
+
+  // Get 6 age-tailored skill categories for the selected group
+  const filteredSkillCategories = getCategoriesForAgeGroups(supportFor);
+
+  const handleSelectSupportFor = (groupId) => {
+    setSupportFor(groupId);
+    const card = AGE_CATEGORY_CARDS.find((c) => c.id === groupId);
+    if (card) setAgeGroup(card.subtitle);
+  };
+
+  // Prune selected activities that do not belong to the active age group
+  useEffect(() => {
+    const allowed = new Set(
+      filteredSkillCategories.flatMap((cat) => cat.activities)
+    );
+    setSelectedActivities((prev) => prev.filter((act) => allowed.has(act)));
+    if (
+      expandedCategory &&
+      !filteredSkillCategories.some((cat) => cat.id === expandedCategory)
+    ) {
+      setExpandedCategory(filteredSkillCategories[0]?.id || null);
+    }
+  }, [supportFor]);
 
   // Toggle activity checkbox
   const toggleActivity = (activity) => {
@@ -429,12 +590,17 @@ export default function FindHelp() {
     setSelectedActivities((prev) => prev.filter((a) => a !== activity));
   };
 
-  // Navigate to results page with selected values
+  // Navigate to results page with selected values (requires registration/login)
   const handleFindMyMatch = () => {
+    if (!isLoggedIn) {
+      setShowAuthModal(true);
+      return;
+    }
+    const selectedCard = AGE_CATEGORY_CARDS.find((c) => c.id === supportFor);
     navigate("/matches", {
       state: {
         mode: "find-care",
-        supportFor,
+        supportFor: selectedCard?.matchGroup || supportFor,
         ageGroup,
         selectedActivities,
         connectionMode,
@@ -446,7 +612,7 @@ export default function FindHelp() {
   };
 
   // Filter matched nurturers
-  const matchedNurturers = mockNurturers.filter((nurturer) => {
+  const matchedNurturers = getAllNurturers().filter((nurturer) => {
     // Target group filter
     const matchesTarget =
       !supportFor || nurturer.targetGroups.includes(supportFor) || nurturer.targetGroups.includes("Family");
@@ -472,6 +638,10 @@ export default function FindHelp() {
 
   // Handle ₹20 Unlock Modal
   const handleOpenUnlockModal = (nurturer) => {
+    if (!isLoggedIn) {
+      setShowAuthModal(true);
+      return;
+    }
     setUnlockModalNurturer(nurturer);
   };
 
@@ -487,6 +657,10 @@ export default function FindHelp() {
 
   // Handle Chat
   const handleOpenChat = (nurturer) => {
+    if (!isLoggedIn) {
+      setShowAuthModal(true);
+      return;
+    }
     setActiveChatNurturer(nurturer);
     if (!chatMessages[nurturer.id]) {
       const initialMessage = {
@@ -571,84 +745,29 @@ export default function FindHelp() {
       />
 
       {/* ══════════════════════════════════════════════════════════════
-          STEP 1: WHO IS THIS SUPPORT FOR? & AGE GROUP
+          STEP 1: WHO IS THIS SUPPORT FOR?
           ══════════════════════════════════════════════════════════════ */}
       <DiscoveryStepCard
         stepNumber={1}
         badgeVariant="rose"
         title="Who is this support for?"
-        subtitle="Select the target recipient and the corresponding age group."
+        subtitle="Select the group you want to explore."
       >
-        {/* Support Target Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-          {supportTargetOptions.map((opt) => {
-            const isSelected = supportFor === opt.id;
-            return (
-              <button
-                key={opt.id}
-                type="button"
-                onClick={() => setSupportFor(opt.id)}
-                className={`flex flex-col text-left p-4 rounded-2xl border transition-all duration-200 cursor-pointer ${isSelected
-                    ? `${opt.activeColor} shadow-sm -translate-y-0.5`
-                    : opt.color
-                  } hover:shadow-xs hover:-translate-y-0.5`}
-              >
-                <div className="flex items-center justify-between w-full mb-2.5">
-                  <span className="p-2.5 rounded-xl bg-white/90 shadow-2xs">
-                    {opt.icon}
-                  </span>
-                  {isSelected && (
-                    <span className="w-5 h-5 rounded-full bg-[#112540] text-white flex items-center justify-center text-[10px] shadow-2xs">
-                      <FaCheck />
-                    </span>
-                  )}
-                </div>
-                <h3 className="font-bold text-sm sm:text-base text-[#112540]">
-                  {opt.title}
-                </h3>
-                <p className="text-xs text-slate-600 mt-1 leading-snug">
-                  {opt.subtitle}
-                </p>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Age Group Selector */}
-        <div className="pt-2">
-          <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-[0.15em] mb-3">
-            Age Group
-          </label>
-          <div className="flex flex-wrap gap-2">
-            {ageGroupOptions.map((age) => {
-              const isSelected = ageGroup === age;
-              return (
-                <button
-                  key={age}
-                  type="button"
-                  onClick={() => setAgeGroup(age)}
-                  className={`px-4 py-2 rounded-full text-xs font-semibold transition-all duration-200 cursor-pointer border ${isSelected
-                      ? "bg-[#E8436E] text-white border-[#E8436E] shadow-sm shadow-rose-500/25"
-                      : "bg-slate-50/80 text-slate-700 border-slate-200/80 hover:bg-rose-50 hover:border-rose-200 hover:text-[#E8436E]"
-                    }`}
-                >
-                  {age}
-                </button>
-              );
-            })}
-          </div>
-        </div>
+        <AgeCategoryCardsGrid
+          options={AGE_CATEGORY_CARDS}
+          selectedIds={supportFor}
+          onSelect={handleSelectSupportFor}
+        />
       </DiscoveryStepCard>
 
       {/* ══════════════════════════════════════════════════════════════
           STEP 2: SELECT THE SKILLS AND ACTIVITIES YOU WANT
-          (5 Main Skill Groups with Hit the Picture Interaction)
           ══════════════════════════════════════════════════════════════ */}
       <DiscoveryStepCard
         stepNumber={2}
         badgeVariant="rose"
         title="Select the skills and activities you want"
-        subtitle="Open each category and tick as many activities as you need. Hit the picture to expand."
+        subtitle="Open each category and tick as many activities as you need. Tap the picture to expand."
         rightBadge={
           <span className="text-xs font-bold px-3.5 py-1.5 rounded-full bg-rose-50 text-[#E8436E] border border-rose-200/80">
             {selectedActivities.length} activities chosen
@@ -656,7 +775,7 @@ export default function FindHelp() {
         }
       >
         <SkillCategoryGrid
-          categories={skillCategories}
+          categories={filteredSkillCategories}
           expandedCategory={expandedCategory}
           onCategoryClick={handleCategoryPictureClick}
           selectedItems={selectedActivities}
@@ -1030,6 +1149,13 @@ export default function FindHelp() {
           </div>
         </div>
       )}
+
+      <AuthPromptModal
+        isOpen={showAuthModal}
+        onClose={() => setShowAuthModal(false)}
+        title="Register to Find Care Givers"
+        message="You can browse and scroll as a guest. To search and connect with Care Givers, please register first—or log in if you have already signed up."
+      />
 
     </DiscoveryPageShell>
   );

@@ -1,7 +1,9 @@
 import React, { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { useSelector } from "react-redux";
 import { DiscoveryPageShell } from "../components/CareDiscoveryTemplate";
-import { mockNurturers, mockCareReceivers } from "../data/matchDirectory";
+import AuthPromptModal from "../components/AuthPromptModal";
+import { getAllNurturers, mockCareReceivers } from "../data/matchDirectory";
 import {
   FaArrowLeft,
   FaCheck,
@@ -20,6 +22,8 @@ import { IoSparkles } from "react-icons/io5";
 export default function MatchResults() {
   const location = useLocation();
   const navigate = useNavigate();
+  const isLoggedIn = useSelector((state) => state.login.login);
+  const [showAuthModal, setShowAuthModal] = useState(false);
   const state = location.state || {};
 
   const mode = state.mode === "find-opportunity" ? "find-opportunity" : "find-care";
@@ -52,7 +56,7 @@ export default function MatchResults() {
   const [copiedId, setCopiedId] = useState(null);
   const [chatMessages, setChatMessages] = useState({});
 
-  const directory = isFindCare ? mockNurturers : mockCareReceivers;
+  const directory = isFindCare ? getAllNurturers() : mockCareReceivers;
 
   const filteredMatches = directory
     .filter((person) => {
@@ -97,7 +101,13 @@ export default function MatchResults() {
       return bCount - aCount;
     });
 
-  const handleOpenUnlockModal = (person) => setUnlockModalPerson(person);
+  const handleOpenUnlockModal = (person) => {
+    if (!isLoggedIn) {
+      setShowAuthModal(true);
+      return;
+    }
+    setUnlockModalPerson(person);
+  };
 
   const handleConfirmUnlock = () => {
     if (!unlockModalPerson) return;
@@ -110,6 +120,10 @@ export default function MatchResults() {
   };
 
   const handleOpenChat = (person) => {
+    if (!isLoggedIn) {
+      setShowAuthModal(true);
+      return;
+    }
     setActiveChatPerson(person);
     if (!chatMessages[person.id]) {
       const greeting = isFindCare
@@ -514,7 +528,7 @@ export default function MatchResults() {
                     className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-[#112540] hover:bg-[#1E3A5F] text-white text-xs sm:text-sm font-bold transition-all shadow-xs cursor-pointer active:scale-95"
                   >
                     <FaComments />
-                    <span>Chat to see best fit</span>
+                    <span>Request to Connect</span>
                   </button>
 
                   {!isUnlocked ? (
@@ -685,6 +699,12 @@ export default function MatchResults() {
           </div>
         </div>
       )}
+      <AuthPromptModal
+        isOpen={showAuthModal}
+        onClose={() => setShowAuthModal(false)}
+        title="Register to Connect"
+        message="Guests can view the page, but connecting with Care Givers or Care Receivers requires registration. Please register or log in to continue."
+      />
     </DiscoveryPageShell>
   );
 }

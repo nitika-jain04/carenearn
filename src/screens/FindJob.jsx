@@ -1,13 +1,22 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { useSelector, useDispatch } from "react-redux";
+import { updateProfile } from "../../store/actions/index.js";
+import AuthPromptModal from "../components/AuthPromptModal";
+import { saveCareGiverToDirectory } from "../data/matchDirectory";
 import {
   DiscoveryPageShell,
   DiscoveryHero,
   DiscoveryStepCard,
+  AgeCategoryCardsGrid,
   SkillCategoryGrid,
   DiscoveryCtaBar,
   DiscoveryPhilosophyBanner,
 } from "../components/CareDiscoveryTemplate";
+import {
+  AGE_CATEGORY_CARDS,
+  getCategoriesForAgeGroups,
+} from "../data/ageCategoryServices";
 import {
   FaCheck,
   FaArrowRight,
@@ -19,6 +28,9 @@ import {
   FaCalendarAlt,
   FaRupeeSign,
   FaCheckCircle,
+  FaEdit,
+  FaSave,
+  FaInfoCircle,
 } from "react-icons/fa";
 import {
   MdOutlineMenuBook,
@@ -174,6 +186,128 @@ const connectWithOptions = [
   },
 ];
 
+// Age-category mapping for Find Opportunity services
+const AGE_CATEGORY_ALLOWED_INTERESTS = {
+  Children: [
+    "Badminton",
+    "Tennis",
+    "Swimming",
+    "Outdoor games",
+    "Chess",
+    "Ludo and other indoor games",
+    "Jigsaw puzzles",
+    "3D puzzles",
+    "Mathematical and logic puzzles",
+    "Card games",
+    "Music",
+    "Dance",
+    "Theatre",
+    "Painting and drawing",
+    "Arts and crafts",
+    "Creative writing",
+    "Creative activities in any field",
+    "Computer games development",
+    "LEGO",
+    "Electronics",
+    "DIY projects and inventions",
+    "Cooking and food",
+    "Reading to children",
+    "Storytelling",
+    "Science experiments",
+    "Nature exploration",
+    "Discover and learn",
+    "Hands-on projects",
+    "Build working models",
+    "Problem-solving and innovation",
+    "Other interests or talents",
+  ],
+  Teenagers: [
+    "Badminton",
+    "Tennis",
+    "Swimming",
+    "Outdoor games",
+    "Chess",
+    "Jigsaw puzzles",
+    "3D puzzles",
+    "Mathematical and logic puzzles",
+    "Card games",
+    "Music",
+    "Dance",
+    "Theatre",
+    "Painting and drawing",
+    "Arts and crafts",
+    "Creative writing",
+    "Creative activities in any field",
+    "Computer games development",
+    "App development",
+    "LEGO",
+    "Electronics",
+    "DIY projects and inventions",
+    "Cooking and food",
+    "Book clubs",
+    "Storytelling",
+    "Writing and publishing",
+    "Science experiments",
+    "Nature exploration",
+    "Discover and learn",
+    "Hands-on projects",
+    "Build working models",
+    "Problem-solving and innovation",
+    "Other interests or talents",
+  ],
+  Adults: [
+    "Badminton",
+    "Tennis",
+    "Swimming",
+    "Outdoor games",
+    "Chess",
+    "Jigsaw puzzles",
+    "Mathematical and logic puzzles",
+    "Card games",
+    "Music",
+    "Dance",
+    "Theatre",
+    "Painting and drawing",
+    "Arts and crafts",
+    "Creative writing",
+    "Creative activities in any field",
+    "Computer games development",
+    "App development",
+    "Electronics",
+    "DIY projects and inventions",
+    "Cooking and food",
+    "Book clubs",
+    "Storytelling",
+    "Writing and publishing",
+    "Nature exploration",
+    "Discover and learn",
+    "Problem-solving and innovation",
+    "Other interests or talents",
+  ],
+  Seniors: [
+    "Chess",
+    "Ludo and other indoor games",
+    "Jigsaw puzzles",
+    "3D puzzles",
+    "Mathematical and logic puzzles",
+    "Card games",
+    "Music",
+    "Painting and drawing",
+    "Arts and crafts",
+    "Creative writing",
+    "Creative activities in any field",
+    "Electronics",
+    "Cooking and food",
+    "Reading to seniors",
+    "Book clubs",
+    "Storytelling",
+    "Writing and publishing",
+    "Nature exploration",
+    "Discover and learn",
+    "Other interests or talents",
+  ],
+};
+
 // ─── 4. Discover new opportunities ──────────────────────────────────────────
 const discoveryGoals = [
   "Share my knowledge and experience",
@@ -207,12 +341,65 @@ const paymentPreferences = [
   "Open to both",
 ];
 
+const getStoredUser = () => {
+  try {
+    const raw = localStorage.getItem("user");
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+};
+
+const getUserStorageKey = (user) => {
+  if (!user) return null;
+  return String(
+    user.id || user.phoneNumber || user.email || user.emailId || "default"
+  );
+};
+
+const checkIsCareGiverProfile = (user, selectedUserType) => {
+  if (!user && !selectedUserType) return false;
+  const roles = [];
+  if (selectedUserType) roles.push(selectedUserType);
+  if (user?.selectedRole) roles.push(user.selectedRole);
+  if (Array.isArray(user?.userTypes)) {
+    user.userTypes.forEach((t) => {
+      roles.push(typeof t === "string" ? t : t?.roleName);
+    });
+  }
+  return roles.some((r) => {
+    const normalized = String(r || "").toLowerCase();
+    return (
+      normalized === "care giver" ||
+      normalized === "caregiver" ||
+      normalized === "both"
+    );
+  });
+};
+
 function FindJob() {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
   const summaryRef = useRef(null);
+  const isLoggedIn = useSelector((state) => state.login.login);
+
+  const [currentUser, setCurrentUser] = useState(() => getStoredUser());
+  const [selectedUserType, setSelectedUserType] = useState(() =>
+    localStorage.getItem("selectedUserType")
+  );
+  const isCareGiver =
+    isLoggedIn && checkIsCareGiverProfile(currentUser, selectedUserType);
+
+  // Auth & Edit state
+  const [showAuthModal, setShowAuthModal] = useState(false);
+  const [roleWarning, setRoleWarning] = useState("");
+  const [formError, setFormError] = useState("");
+  const [hasSavedForm, setHasSavedForm] = useState(false);
+  const [isEditing, setIsEditing] = useState(true);
+  const [lastSavedAt, setLastSavedAt] = useState(null);
 
   // Step 1 state
-  const [expandedCategory, setExpandedCategory] = useState("games-puzzles");
+  const [expandedCategory, setExpandedCategory] = useState(null);
   const [selectedInterests, setSelectedInterests] = useState([]);
   const [customOtherInterest, setCustomOtherInterest] = useState("");
 
@@ -237,7 +424,117 @@ function FindJob() {
   // Submission feedback state
   const [isSubmitted, setIsSubmitted] = useState(false);
 
+  // Filter Step 2 services based on selected age categories in Step 1 (connectWith)
+  const filteredInterestCategories = getCategoriesForAgeGroups(connectWith);
+
+  const allowedInterestsSet = new Set(
+    filteredInterestCategories.flatMap((cat) => cat.activities)
+  );
+
+  // Prune selected interests when age categories change
+  useEffect(() => {
+    setSelectedInterests((prev) =>
+      prev.filter((act) => allowedInterestsSet.has(act))
+    );
+    if (
+      expandedCategory &&
+      !filteredInterestCategories.some((cat) => cat.id === expandedCategory)
+    ) {
+      setExpandedCategory(filteredInterestCategories[0]?.id || null);
+    }
+  }, [connectWith]);
+
+  const applyFormSnapshot = (saved) => {
+    if (!saved) return;
+    if (Array.isArray(saved.connectWith)) setConnectWith(saved.connectWith);
+    if (Array.isArray(saved.selectedInterests))
+      setSelectedInterests(saved.selectedInterests);
+    if (typeof saved.customOtherInterest === "string")
+      setCustomOtherInterest(saved.customOtherInterest);
+    if (Array.isArray(saved.selectedContributions))
+      setSelectedContributions(saved.selectedContributions);
+    if (Array.isArray(saved.selectedExperiences))
+      setSelectedExperiences(saved.selectedExperiences);
+    if (typeof saved.experienceDetails === "string")
+      setExperienceDetails(saved.experienceDetails);
+    if (Array.isArray(saved.selectedGoals)) setSelectedGoals(saved.selectedGoals);
+    if (saved.participationMode) setParticipationMode(saved.participationMode);
+    if (saved.engagementType) setEngagementType(saved.engagementType);
+    if (saved.preferredDays) setPreferredDays(saved.preferredDays);
+    if (saved.timeContribution) setTimeContribution(saved.timeContribution);
+    if (saved.paymentPreference) setPaymentPreference(saved.paymentPreference);
+    if (saved.updatedAt) setLastSavedAt(saved.updatedAt);
+  };
+
+  const loadSavedFormForUser = (user) => {
+    const userKey = getUserStorageKey(user);
+    if (!userKey) return null;
+    try {
+      const raw = localStorage.getItem(`careGiverOpportunityForm_${userKey}`);
+      if (raw) return JSON.parse(raw);
+      if (user?.opportunityForm) return user.opportunityForm;
+    } catch {
+      return null;
+    }
+    return null;
+  };
+
+  // Load saved Care Giver form details on mount / auth change
+  useEffect(() => {
+    const user = getStoredUser();
+    const role = localStorage.getItem("selectedUserType");
+    setCurrentUser(user);
+    setSelectedUserType(role);
+
+    if (!isLoggedIn || !user) {
+      setHasSavedForm(false);
+      setIsEditing(false);
+      return;
+    }
+
+    const canFill = checkIsCareGiverProfile(user, role);
+    if (!canFill) {
+      setIsEditing(false);
+      return;
+    }
+
+    const saved = loadSavedFormForUser(user);
+    if (saved) {
+      applyFormSnapshot(saved);
+      setHasSavedForm(true);
+      setIsEditing(false);
+    } else {
+      setHasSavedForm(false);
+      setIsEditing(true);
+    }
+  }, [isLoggedIn]);
+
+  // Guard every interactive action: guests see Register/Login prompt;
+  // Care Receiver-only users see a role notice; saved Care Givers must click Edit first.
+  const ensureCanEdit = () => {
+    if (!isLoggedIn) {
+      setShowAuthModal(true);
+      return false;
+    }
+    if (!isCareGiver) {
+      setRoleWarning(
+        "This form is for Care Giver profiles (or users registered as Both). Your current profile is Care Receiver."
+      );
+      return false;
+    }
+    if (!isEditing) {
+      setFormError(
+        'Your service details are currently saved. Click "Edit Details" to make changes.'
+      );
+      return false;
+    }
+    setFormError("");
+    setRoleWarning("");
+    return true;
+  };
+
   const toggleItem = (list, setList, value) => {
+    if (!ensureCanEdit()) return;
     setList((prev) =>
       prev.includes(value) ? prev.filter((item) => item !== value) : [...prev, value]
     );
@@ -248,6 +545,7 @@ function FindJob() {
   };
 
   const selectAllInCategory = (cat) => {
+    if (!ensureCanEdit()) return;
     setSelectedInterests((prev) => {
       const next = new Set(prev);
       cat.activities.forEach((act) => next.add(act));
@@ -256,12 +554,128 @@ function FindJob() {
   };
 
   const clearCategoryActivities = (cat) => {
+    if (!ensureCanEdit()) return;
     setSelectedInterests((prev) =>
       prev.filter((act) => !cat.activities.includes(act))
     );
   };
 
-  const handleSubmit = () => {
+  const handleSingleSelect = (setter, value) => {
+    if (!ensureCanEdit()) return;
+    setter(value);
+  };
+
+  const handleTextChange = (setter, value) => {
+    if (!ensureCanEdit()) return;
+    setter(value);
+  };
+
+  const buildCurrentPayload = () => ({
+    connectWith,
+    selectedInterests,
+    customOtherInterest,
+    selectedContributions,
+    selectedExperiences,
+    experienceDetails,
+    selectedGoals,
+    participationMode,
+    engagementType,
+    preferredDays,
+    timeContribution,
+    paymentPreference,
+    updatedAt: new Date().toISOString(),
+  });
+
+  const handleSaveDetails = () => {
+    if (!isLoggedIn) {
+      setShowAuthModal(true);
+      return;
+    }
+    if (!isCareGiver) {
+      setRoleWarning(
+        "Only Care Giver (or Both) profiles can save service details on Find Opportunity."
+      );
+      return;
+    }
+    if (!isEditing) {
+      setIsEditing(true);
+      setIsSubmitted(false);
+      setFormError("");
+      return;
+    }
+
+    if (
+      selectedInterests.length === 0 &&
+      selectedContributions.length === 0 &&
+      selectedExperiences.length === 0 &&
+      !experienceDetails.trim()
+    ) {
+      setFormError(
+        "Please select at least one interest, contribution, or experience detail before saving."
+      );
+      return;
+    }
+
+    const payload = buildCurrentPayload();
+    const user = getStoredUser();
+    const userKey = getUserStorageKey(user);
+
+    if (userKey) {
+      localStorage.setItem(
+        `careGiverOpportunityForm_${userKey}`,
+        JSON.stringify(payload)
+      );
+    }
+
+    if (user) {
+      const updatedUser = { ...user, opportunityForm: payload };
+      localStorage.setItem("user", JSON.stringify(updatedUser));
+      setCurrentUser(updatedUser);
+      dispatch(updateProfile(updatedUser));
+      saveCareGiverToDirectory(updatedUser, payload);
+
+      // Sync with registeredUsers if present
+      try {
+        const registeredUsers = JSON.parse(
+          localStorage.getItem("registeredUsers") || "[]"
+        );
+        const updatedList = registeredUsers.map((u) =>
+          String(u.id) === String(user.id) ||
+            (u.phoneNumber && u.phoneNumber === user.phoneNumber)
+            ? { ...u, opportunityForm: payload }
+            : u
+        );
+        localStorage.setItem("registeredUsers", JSON.stringify(updatedList));
+      } catch {
+        // Ignore storage parse issues
+      }
+    }
+
+    setLastSavedAt(payload.updatedAt);
+    setHasSavedForm(true);
+    setIsEditing(false);
+    setIsSubmitted(true);
+    setFormError("");
+
+    setTimeout(() => {
+      summaryRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 100);
+  };
+
+  const handleCancelEdit = () => {
+    const saved = loadSavedFormForUser(currentUser);
+    if (saved) {
+      applyFormSnapshot(saved);
+    }
+    setIsEditing(false);
+    setFormError("");
+  };
+
+  const handleDiscoverMatches = () => {
+    if (!isLoggedIn) {
+      setShowAuthModal(true);
+      return;
+    }
     navigate("/matches", {
       state: {
         mode: "find-opportunity",
@@ -294,42 +708,152 @@ function FindJob() {
       />
 
       {/* ══════════════════════════════════════════════════════════════
+          ACCESS / PROFILE / SAVED STATUS BANNERS
+          ══════════════════════════════════════════════════════════════ */}
+      {!isLoggedIn && (
+        <div className="bg-amber-50/90 border border-amber-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <FaInfoCircle className="text-amber-600 text-lg mt-0.5 shrink-0" />
+            <div className="text-xs sm:text-sm text-amber-950">
+              <p className="font-bold">View-Only Mode</p>
+              <p className="text-amber-800">
+                You can browse this page as a guest. To fill out and save your Care Giver service details, please register or log in.
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => navigate("/register")}
+              className="px-4 py-2 rounded-full bg-[#E8436E] text-white text-xs font-bold hover:bg-[#d6335d] transition-colors cursor-pointer"
+            >
+              Register
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate("/login")}
+              className="px-4 py-2 rounded-full border border-amber-300 bg-white text-amber-950 text-xs font-semibold hover:bg-amber-100/60 transition-colors cursor-pointer"
+            >
+              Login
+            </button>
+          </div>
+        </div>
+      )}
+
+      {isLoggedIn && !isCareGiver && (
+        <div className="bg-sky-50 border border-sky-200 rounded-2xl p-4 sm:p-5 flex items-start gap-3">
+          <FaInfoCircle className="text-sky-600 text-lg mt-0.5 shrink-0" />
+          <div className="text-xs sm:text-sm text-sky-950">
+            <p className="font-bold">Care Receiver Profile Active</p>
+            <p className="text-sky-800">
+              {roleWarning ||
+                "The Find Opportunity service form is for Care Giver (or Both) profiles. You can view this page, or visit Find Care to request care services."}
+            </p>
+          </div>
+        </div>
+      )}
+
+      {isLoggedIn && isCareGiver && hasSavedForm && (
+        <div className="bg-emerald-50/90 border border-emerald-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <FaCheckCircle className="text-emerald-600 text-lg mt-0.5 shrink-0" />
+            <div className="text-xs sm:text-sm text-emerald-950">
+              <p className="font-bold">
+                {isEditing
+                  ? "Editing Your Saved Service Details"
+                  : "Your Care Giver Service Details Are Saved"}
+              </p>
+              <p className="text-emerald-800">
+                {lastSavedAt
+                  ? `Last saved on ${new Date(lastSavedAt).toLocaleString()}.`
+                  : "Your service preferences are saved."}{" "}
+                {isEditing
+                  ? "Update any fields below and click Save Changes."
+                  : "You can edit your details anytime."}
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            {isEditing ? (
+              <>
+                <button
+                  type="button"
+                  onClick={handleSaveDetails}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition-colors cursor-pointer"
+                >
+                  <FaSave className="text-xs" />
+                  <span>Save Changes</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCancelEdit}
+                  className="px-4 py-2 rounded-full border border-slate-300 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 transition-colors cursor-pointer"
+                >
+                  Cancel
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setIsEditing(true);
+                  setIsSubmitted(false);
+                  setFormError("");
+                }}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#112540] text-white text-xs font-bold hover:bg-[#1b365d] transition-colors cursor-pointer"
+              >
+                <FaEdit className="text-xs" />
+                <span>Edit Details</span>
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {formError && (
+        <div className="bg-rose-50 border border-rose-200 text-rose-800 rounded-2xl px-4 py-3 text-xs sm:text-sm font-medium">
+          {formError}
+        </div>
+      )}
+
+      {/* ══════════════════════════════════════════════════════════════
           1. WHO WOULD YOU LIKE TO CONNECT WITH?
           ══════════════════════════════════════════════════════════════ */}
       <DiscoveryStepCard
         stepNumber={1}
         badgeVariant="rose"
         title="Who would you like to connect with?"
-        subtitle="Select one or more groups you would enjoy engaging with."
+        subtitle="Check one, multiple, or all age categories you can offer services for."
+        rightBadge={
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                if (!ensureCanEdit()) return;
+                const allIds = AGE_CATEGORY_CARDS.map((c) => c.id);
+                setConnectWith(
+                  connectWith.length === allIds.length ? [] : allIds
+                );
+              }}
+              className="text-xs font-bold px-3 py-1.5 rounded-full border border-rose-200 bg-white text-[#E8436E] hover:bg-rose-50 transition-colors cursor-pointer"
+            >
+              {connectWith.length === AGE_CATEGORY_CARDS.length
+                ? "Clear all"
+                : "Select all"}
+            </button>
+            <span className="text-xs font-bold px-3.5 py-1.5 rounded-full bg-rose-50 text-[#E8436E] border border-rose-200/80">
+              {connectWith.length} / {AGE_CATEGORY_CARDS.length} selected
+            </span>
+          </div>
+        }
       >
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
-          {connectWithOptions.map((opt) => {
-            const isSelected = connectWith.includes(opt.id);
-            return (
-              <button
-                key={opt.id}
-                type="button"
-                onClick={() => toggleItem(connectWith, setConnectWith, opt.id)}
-                className={`flex flex-col text-left p-4 rounded-2xl border transition-all duration-200 cursor-pointer ${isSelected ? `${opt.activeColor} shadow-sm -translate-y-0.5` : opt.color
-                  } hover:shadow-xs hover:-translate-y-0.5`}
-              >
-                <div className="flex items-center justify-between w-full mb-3">
-                  <span className="p-2.5 rounded-xl bg-white/90 shadow-2xs">
-                    {opt.icon}
-                  </span>
-                  {isSelected && (
-                    <span className="w-5 h-5 rounded-full bg-[#112540] text-white flex items-center justify-center text-[10px] shadow-2xs">
-                      <FaCheck />
-                    </span>
-                  )}
-                </div>
-                <h3 className="font-bold text-sm text-[#112540] leading-snug">
-                  {opt.title}
-                </h3>
-              </button>
-            );
-          })}
-        </div>
+        <AgeCategoryCardsGrid
+          options={AGE_CATEGORY_CARDS}
+          selectedIds={connectWith}
+          multiSelect
+          onSelect={(id) => toggleItem(connectWith, setConnectWith, id)}
+          multiSelect
+        />
       </DiscoveryStepCard>
 
       {/* ══════════════════════════════════════════════════════════════
@@ -339,31 +863,37 @@ function FindJob() {
         stepNumber={2}
         badgeVariant="rose"
         title="What do you enjoy?"
-        subtitle="Select all the interests, skills or activities you enjoy. You don't need to be an expert."
+        subtitle="Open each category and tick as many activities as you can offer. Tap the picture to expand."
         rightBadge={
           <span className="text-xs font-bold px-3.5 py-1.5 rounded-full bg-rose-50 text-[#E8436E] border border-rose-200/80">
             {selectedInterests.length} interests selected
           </span>
         }
       >
-        <SkillCategoryGrid
-          categories={interestCategories}
-          expandedCategory={expandedCategory}
-          onCategoryClick={handleCategoryPictureClick}
-          selectedItems={selectedInterests}
-          onToggleItem={(act) =>
-            toggleItem(selectedInterests, setSelectedInterests, act)
-          }
-          onSelectAll={selectAllInCategory}
-          onClearCategory={clearCategoryActivities}
-          customInputConfig={{
-            categoryId: "discovery-exploration",
-            triggerActivity: "Other interests or talents",
-            value: customOtherInterest,
-            onChange: setCustomOtherInterest,
-            placeholder: "Tell us your other interests or talents...",
-          }}
-        />
+        {filteredInterestCategories.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-rose-200 bg-rose-50/40 p-6 text-center text-xs sm:text-sm text-slate-600">
+            Please select at least one age category in Step 1 to view and choose services.
+          </div>
+        ) : (
+          <SkillCategoryGrid
+            categories={filteredInterestCategories}
+            expandedCategory={expandedCategory}
+            onCategoryClick={handleCategoryPictureClick}
+            selectedItems={selectedInterests}
+            onToggleItem={(act) =>
+              toggleItem(selectedInterests, setSelectedInterests, act)
+            }
+            onSelectAll={selectAllInCategory}
+            onClearCategory={clearCategoryActivities}
+            customInputConfig={{
+              categoryId: "discovery-experiments",
+              triggerActivity: "Something else you would like to explore",
+              value: customOtherInterest,
+              onChange: (val) => handleTextChange(setCustomOtherInterest, val),
+              placeholder: "Tell us your other interests or talents...",
+            }}
+          />
+        )}
       </DiscoveryStepCard>
 
       {/* ══════════════════════════════════════════════════════════════
@@ -384,10 +914,10 @@ function FindJob() {
                 <button
                   key={mode}
                   type="button"
-                  onClick={() => setParticipationMode(mode)}
+                  onClick={() => handleSingleSelect(setParticipationMode, mode)}
                   className={`w-full text-left p-3.5 rounded-2xl border transition-all duration-200 cursor-pointer flex items-center justify-between text-xs sm:text-sm ${isSelected
-                      ? "bg-[#edf7f6] border-teal-400 text-teal-950 font-bold ring-2 ring-teal-200/80"
-                      : "bg-slate-50/80 border-slate-200/80 text-slate-700 hover:bg-slate-100/80"
+                    ? "bg-[#edf7f6] border-teal-400 text-teal-950 font-bold ring-2 ring-teal-200/80"
+                    : "bg-slate-50/80 border-slate-200/80 text-slate-700 hover:bg-slate-100/80"
                     }`}
                 >
                   <span>{mode}</span>
@@ -427,7 +957,7 @@ function FindJob() {
                     <button
                       key={freq}
                       type="button"
-                      onClick={() => setEngagementType(freq)}
+                      onClick={() => handleSingleSelect(setEngagementType, freq)}
                       className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border ${isSelected
                         ? "bg-[#E8436E] text-white border-[#E8436E] shadow-sm shadow-rose-500/20"
                         : "bg-slate-50/80 text-slate-700 border-slate-200/80 hover:bg-rose-50 hover:border-rose-200"
@@ -453,7 +983,7 @@ function FindJob() {
                     <button
                       key={day}
                       type="button"
-                      onClick={() => setPreferredDays(day)}
+                      onClick={() => handleSingleSelect(setPreferredDays, day)}
                       className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border ${isSelected
                         ? "bg-teal-600 text-white border-teal-600 shadow-sm shadow-teal-600/20"
                         : "bg-slate-50/80 text-slate-700 border-slate-200/80 hover:bg-teal-50 hover:border-teal-200"
@@ -479,7 +1009,7 @@ function FindJob() {
                     <button
                       key={time}
                       type="button"
-                      onClick={() => setTimeContribution(time)}
+                      onClick={() => handleSingleSelect(setTimeContribution, time)}
                       className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border ${isSelected
                         ? "bg-[#112540] text-white border-[#112540] shadow-xs"
                         : "bg-slate-50/80 text-slate-700 border-slate-200/80 hover:bg-slate-100"
@@ -505,7 +1035,7 @@ function FindJob() {
                     <button
                       key={pref}
                       type="button"
-                      onClick={() => setPaymentPreference(pref)}
+                      onClick={() => handleSingleSelect(setPaymentPreference, pref)}
                       className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border ${isSelected
                         ? "bg-[#E8436E] text-white border-[#E8436E] shadow-sm shadow-rose-500/20"
                         : "bg-slate-50/80 text-slate-700 border-slate-200/80 hover:bg-rose-50 hover:border-rose-200"
@@ -628,7 +1158,7 @@ function FindJob() {
             <textarea
               rows={3}
               value={experienceDetails}
-              onChange={(e) => setExperienceDetails(e.target.value)}
+              onChange={(e) => handleTextChange(setExperienceDetails, e.target.value)}
               placeholder="Briefly describe your background, hobbies, or what you'd love to share..."
               className="w-full px-4 py-3 text-xs sm:text-sm rounded-2xl border border-slate-200 bg-slate-50/80 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-400 focus:border-transparent transition-all resize-none"
             />
@@ -639,66 +1169,101 @@ function FindJob() {
       {/* ══════════════════════════════════════════════════════════════
           OPPORTUNITY DISCOVERY CTA BAR
           ══════════════════════════════════════════════════════════════ */}
-      < DiscoveryCtaBar
-        badgeText="Your Nurturer Profile"
-        title="Ready to discover meaningful opportunities?"
-        description="CareNearn matches your interests, experience, availability, and goals with families and communities looking for someone like you."
-        ctaLabel="Discover Opportunities"
-        onCtaClick={handleSubmit}
+      <DiscoveryCtaBar
+        badgeText="Your Care Giver Service Profile"
+        title={
+          !isLoggedIn
+            ? "Ready to share your care services?"
+            : !isCareGiver
+              ? "Care Giver Service Profile"
+              : isEditing
+                ? hasSavedForm
+                  ? "Update your Care Giver service details"
+                  : "Save your Care Giver service details"
+                : "Your Care Giver service details are saved"
+        }
+        description={
+          !isLoggedIn
+            ? "Register or log in as a Care Giver to save your interests, availability, and service details."
+            : isEditing
+              ? "Save all your selected services, availability, and experience. You can edit them anytime in the future."
+              : "Your saved service details are ready. Edit them anytime or discover matching opportunities."
+        }
+        ctaLabel={
+          !isLoggedIn
+            ? "Register / Login to Save"
+            : !isCareGiver
+              ? "Care Giver Profile Required"
+              : isEditing
+                ? hasSavedForm
+                  ? "Save Changes"
+                  : "Save Service Details"
+                : "Edit Service Details"
+        }
+        onCtaClick={handleSaveDetails}
         selectedLabel="Selected interests"
         selectedItems={selectedInterests}
-        emptyMessage="No specific interests chosen yet. Select from Step 1 above."
+        emptyMessage="No specific interests chosen yet. Select from Step 2 above."
         onRemoveItem={(act) =>
           toggleItem(selectedInterests, setSelectedInterests, act)
         }
       />
 
       {/* ══════════════════════════════════════════════════════════════
-          SUBMISSION CONFIRMATION SUMMARY (IF SUBMITTED)
+          SUBMISSION CONFIRMATION SUMMARY (IF SAVED)
           ══════════════════════════════════════════════════════════════ */}
-      {
-        isSubmitted && (
-          <section
-            ref={summaryRef}
-            className="bg-white rounded-[28px] p-6 sm:p-8 border border-emerald-200 shadow-sm space-y-4 animate-fadeIn"
-          >
-            <div className="flex items-start gap-3.5">
-              <div className="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg shrink-0">
-                <FaCheckCircle />
-              </div>
-              <div className="space-y-1">
-                <h3 className="font-serif-display text-xl font-bold text-[#112540]">
-                  Your Nurturer preferences are ready!
-                </h3>
-                <p className="text-xs sm:text-sm text-slate-600">
-                  We have captured your {selectedInterests.length} selected interests,{" "}
-                  {participationMode.toLowerCase()} participation preference,{" "}
-                  {timeContribution.toLowerCase()} availability, and{" "}
-                  {paymentPreference.toLowerCase()} preference.
-                </p>
-              </div>
+      {isSubmitted && (
+        <section
+          ref={summaryRef}
+          className="bg-white rounded-[28px] p-6 sm:p-8 border border-emerald-200 shadow-sm space-y-4 animate-fadeIn"
+        >
+          <div className="flex items-start gap-3.5">
+            <div className="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg shrink-0">
+              <FaCheckCircle />
             </div>
+            <div className="space-y-1">
+              <h3 className="font-serif-display text-xl font-bold text-[#112540]">
+                Your Care Giver service details have been saved!
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-600">
+                We have saved your {selectedInterests.length} selected interests,{" "}
+                {participationMode.toLowerCase()} participation preference,{" "}
+                {timeContribution.toLowerCase()} availability, and{" "}
+                {paymentPreference.toLowerCase()} preference.
+              </p>
+            </div>
+          </div>
 
-            <div className="flex flex-wrap gap-3 pt-2">
-              <button
-                type="button"
-                onClick={() => navigate("/register")}
-                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-gradient-to-r from-[#E8436E] to-rose-500 text-white font-bold text-xs sm:text-sm shadow-sm shadow-rose-500/20 hover:from-[#d6335d] hover:to-rose-600 transition-all cursor-pointer"
-              >
-                <span>Complete Nurturer Registration</span>
-                <FaArrowRight className="text-xs" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setIsSubmitted(false)}
-                className="px-5 py-2.5 rounded-full border border-slate-200 text-slate-600 hover:bg-slate-50 font-semibold text-xs sm:text-sm transition-all cursor-pointer"
-              >
-                Edit Preferences
-              </button>
-            </div>
-          </section>
-        )
-      }
+          <div className="flex flex-wrap gap-3 pt-2">
+            <button
+              type="button"
+              onClick={handleDiscoverMatches}
+              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-gradient-to-r from-[#E8436E] to-rose-500 text-white font-bold text-xs sm:text-sm shadow-sm shadow-rose-500/20 hover:from-[#d6335d] hover:to-rose-600 transition-all cursor-pointer"
+            >
+              <span>Discover Matching Opportunities</span>
+              <FaArrowRight className="text-xs" />
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setIsEditing(true);
+                setIsSubmitted(false);
+              }}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-slate-200 text-slate-700 hover:bg-slate-50 font-semibold text-xs sm:text-sm transition-all cursor-pointer"
+            >
+              <FaEdit className="text-xs" />
+              <span>Edit Details</span>
+            </button>
+          </div>
+        </section>
+      )}
+
+      <AuthPromptModal
+        isOpen={showAuthModal}
+        onClose={() => setShowAuthModal(false)}
+        title="Register to Offer Care Services"
+        message="You can view the Find Opportunity page as a guest. To fill out and save your Care Giver service details, please register first—or log in if you have already signed up."
+      />
 
       {/* ══════════════════════════════════════════════════════════════
           CLOSING PHILOSOPHY BANNER

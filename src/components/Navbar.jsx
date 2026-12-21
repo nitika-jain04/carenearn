@@ -227,7 +227,7 @@ const Navbar = () => {
             aria-label="Toggle Menu"
           >
             {menuOpen ? <IoIosClose size={22} /> : <IoIosMenu size={20} />}
-            <span>Menu</span>
+            {/* <span>Menu</span> */}
           </button>
         </div>
 
