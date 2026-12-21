@@ -2,7 +2,7 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "./Navbar";
 import Footer from "./footer";
-import { FaArrowRight, FaSeedling, FaTimes } from "react-icons/fa";
+import { FaArrowRight, FaCheck, FaSeedling, FaTimes } from "react-icons/fa";
 import { FiChevronDown, FiChevronUp } from "react-icons/fi";
 import { IoSparkles } from "react-icons/io5";
 
@@ -140,6 +140,50 @@ export function DiscoveryStepCard({
   );
 }
 
+export function AgeCategoryCardsGrid({ options, selectedIds, onSelect }) {
+  const isSelected = (id) =>
+    Array.isArray(selectedIds) ? selectedIds.includes(id) : selectedIds === id;
+
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      {options.map((opt) => {
+        const active = isSelected(opt.id);
+        return (
+          <button
+            key={opt.id}
+            type="button"
+            onClick={() => onSelect(opt.id)}
+            className={`group flex flex-col overflow-hidden rounded-2xl border-2 text-left transition-all duration-200 cursor-pointer bg-white ${
+              active ? opt.activeClass : opt.borderClass
+            } hover:-translate-y-0.5`}
+          >
+            <div className={`px-4 py-4 flex items-center justify-between gap-3 h-full ${opt.headerBg}`}>
+              <div className="flex items-center gap-3 min-w-0">
+                <span className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-2xs ${opt.iconBg}`}>
+                  {opt.icon}
+                </span>
+                <div className="min-w-0">
+                  <h3 className="font-bold text-base sm:text-lg text-[#112540] leading-tight truncate">
+                    {opt.title}
+                  </h3>
+                  <p className="text-xs text-slate-600 leading-snug mt-0.5 truncate">
+                    {opt.subtitle}
+                  </p>
+                </div>
+              </div>
+              {active && (
+                <span className={`w-6 h-6 rounded-full ${opt.checkBg} text-white flex items-center justify-center text-[11px] shrink-0 shadow-xs`}>
+                  <FaCheck />
+                </span>
+              )}
+            </div>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 export function SkillCategoryGrid({
   categories,
   expandedCategory,
@@ -151,7 +195,7 @@ export function SkillCategoryGrid({
   customInputConfig,
 }) {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3.5">
       {categories.map((cat) => {
         const isExpanded = expandedCategory === cat.id;
         const selectedCount = cat.activities.filter((act) =>

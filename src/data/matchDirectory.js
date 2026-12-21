@@ -349,3 +349,189 @@ export const mockCareReceivers = [
     fullAddress: "#84, 11th Cross, Sampige Road, Malleshwaram, Bengaluru 560003",
   },
 ];
+
+// ─── Saved Care Givers (Registered Users from Find Opportunity) ─────────────
+const TARGET_GROUP_MAP = {
+  Children: "Child",
+  Teenagers: "Child",
+  Adults: "Adult",
+  Seniors: "Senior",
+  Everyone: "Family",
+  "Families / mixed age groups": "Family",
+};
+
+const ACTIVITY_TO_FIND_CARE_MAP = {
+  Badminton: ["Outdoor sports — badminton, tennis, swimming"],
+  Tennis: ["Outdoor sports — badminton, tennis, swimming"],
+  Swimming: ["Outdoor sports — badminton, tennis, swimming"],
+  "Outdoor games": ["Outdoor sports — badminton, tennis, swimming"],
+  Chess: ["Indoor games — chess, Ludo, snakes and ladders"],
+  "Ludo and other indoor games": ["Indoor games — chess, Ludo, snakes and ladders"],
+  "Jigsaw puzzles": ["Jigsaw puzzles — regular and 3D"],
+  "3D puzzles": ["Jigsaw puzzles — regular and 3D"],
+  "Mathematical and logic puzzles": ["Mathematical and logic puzzles"],
+  "Card games": ["Card games"],
+  Music: ["Music"],
+  Dance: ["Dance"],
+  Theatre: ["Theatre and drama"],
+  "Painting and drawing": ["Painting and drawing"],
+  "Arts and crafts": ["Creative arts and crafts"],
+  "Creative writing": ["Creative writing"],
+  "Creative activities in any field": ["Creative expression in any field"],
+  "Computer games development": ["Create computer games"],
+  "App development": ["Create apps"],
+  LEGO: ["LEGO and construction"],
+  Electronics: ["Explore electronic items"],
+  "DIY projects and inventions": [
+    "Build and invent things",
+    "Make projects — e.g. create your own vacuum cleaner",
+  ],
+  "Cooking and food": ["Food and cooking activities"],
+  "Reading to children": ["Reading aloud to children or seniors", "Reading books"],
+  "Reading to seniors": ["Reading aloud to children or seniors", "Reading books"],
+  "Book clubs": ["Book clubs"],
+  Storytelling: ["Reading books", "Writing and publishing stories"],
+  "Writing and publishing": ["Writing and publishing stories"],
+  "Science experiments": ["Conduct experiments", "Science projects"],
+  "Nature exploration": ["Explore nature and the world"],
+  "Discover and learn": ["Discover and learn"],
+  "Hands-on projects": ["Make projects — e.g. create your own vacuum cleaner"],
+  "Build working models": [
+    "Build and invent things",
+    "Make projects — e.g. create your own vacuum cleaner",
+  ],
+  "Problem-solving and innovation": ["Hands-on problem-solving and innovation"],
+  "Other interests or talents": ["Something else you would like to explore"],
+};
+
+const maskPhone = (phone) => {
+  const digits = String(phone || "").trim();
+  if (digits.length < 4) return "Protected";
+  return `+91 ${digits.slice(0, 2)}•••• ••${digits.slice(-2)}`;
+};
+
+const maskAddress = (address, city) => {
+  if (city) return `••••, ${city}`;
+  if (address) return "••••••, Protected Locality";
+  return "Protected Address";
+};
+
+export function buildNurturerFromOpportunityForm(user, opportunityForm) {
+  if (!user || !opportunityForm) return null;
+
+  const userKey = String(
+    user.id || user.phoneNumber || user.email || user.emailId || "member"
+  );
+
+  const targetGroups = Array.from(
+    new Set(
+      (opportunityForm.connectWith || [])
+        .map((g) => TARGET_GROUP_MAP[g] || g)
+        .filter(Boolean)
+    )
+  );
+
+  const mode = opportunityForm.participationMode;
+  const connectionModes =
+    mode === "Both" || !mode ? ["In person", "Online"] : [mode];
+
+  const skillSet = new Set();
+  (opportunityForm.selectedInterests || []).forEach((interest) => {
+    skillSet.add(interest);
+    const mapped = ACTIVITY_TO_FIND_CARE_MAP[interest] || [];
+    mapped.forEach((m) => skillSet.add(m));
+  });
+  if (opportunityForm.customOtherInterest?.trim()) {
+    skillSet.add(opportunityForm.customOtherInterest.trim());
+  }
+
+  const city = user.city || "";
+  const address = user.address || "";
+  const pincode = user.pincode || "";
+  const locality = [address, city].filter(Boolean).join(", ") || "India";
+  const fullPhone = user.phoneNumber ? `+91 ${user.phoneNumber}` : "Not provided";
+  const fullAddress =
+    [address, city, pincode].filter(Boolean).join(", ") || "Not provided";
+
+  const bioParts = [];
+  if (opportunityForm.experienceDetails?.trim()) {
+    bioParts.push(opportunityForm.experienceDetails.trim());
+  }
+  if (opportunityForm.selectedContributions?.length > 0) {
+    bioParts.push(
+      `Ways to contribute: ${opportunityForm.selectedContributions.join(", ")}.`
+    );
+  }
+  if (opportunityForm.timeContribution) {
+    bioParts.push(
+      `Available ${opportunityForm.timeContribution} (${opportunityForm.preferredDays || "Flexible"}).`
+    );
+  }
+
+  return {
+    id: `saved-caregiver-${userKey}`,
+    userKey,
+    isRegisteredMember: true,
+    name: user.name || "CareNearn Nurturer",
+    title: user.profession || "Registered Care Giver",
+    rating: 5.0,
+    reviewsCount: 1,
+    picture: user.picture || "/default-profile.svg",
+    locality,
+    pincode,
+    distance: "Registered Member",
+    connectionModes,
+    targetGroups: targetGroups.length > 0 ? targetGroups : ["Family"],
+    ageGroups: ["All ages"],
+    skills: Array.from(skillSet),
+    bio:
+      bioParts.join(" ") ||
+      "Registered CareNearn Care Giver ready to share skills, time, and meaningful engagement.",
+    compensationNote: opportunityForm.paymentPreference || "Open to both",
+    maskedPhone: maskPhone(user.phoneNumber),
+    maskedAddress: maskAddress(address, city),
+    fullPhone,
+    fullAddress,
+    updatedAt: opportunityForm.updatedAt || new Date().toISOString(),
+  };
+}
+
+export function saveCareGiverToDirectory(user, opportunityForm) {
+  const entry = buildNurturerFromOpportunityForm(user, opportunityForm);
+  if (!entry) return;
+  try {
+    const existing = JSON.parse(localStorage.getItem("savedCareGivers") || "[]");
+    const filtered = existing.filter((item) => item.id !== entry.id);
+    localStorage.setItem(
+      "savedCareGivers",
+      JSON.stringify([entry, ...filtered])
+    );
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function getAllNurturers() {
+  const savedMap = new Map();
+  try {
+    const saved = JSON.parse(localStorage.getItem("savedCareGivers") || "[]");
+    saved.forEach((entry) => {
+      if (entry?.id) savedMap.set(entry.id, entry);
+    });
+
+    const registeredUsers = JSON.parse(
+      localStorage.getItem("registeredUsers") || "[]"
+    );
+    registeredUsers.forEach((u) => {
+      if (u?.opportunityForm) {
+        const entry = buildNurturerFromOpportunityForm(u, u.opportunityForm);
+        if (entry && !savedMap.has(entry.id)) {
+          savedMap.set(entry.id, entry);
+        }
+      }
+    });
+  } catch {
+    // Ignore storage errors
+  }
+  return [...Array.from(savedMap.values()), ...mockNurturers];
+}

@@ -48,6 +48,27 @@ const PROFESSIONS = [
   "Other"
 ];
 
+const REGISTRATION_OPTIONS = [
+  {
+    id: "Find Care",
+    suffix: "FC",
+    roleName: "Care Receiver",
+    subtitle: "(Care Receiver)",
+  },
+  {
+    id: "Find Opportunity",
+    suffix: "FO",
+    roleName: "Care Giver",
+    subtitle: "(Care Giver)",
+  },
+  {
+    id: "For Everyone",
+    suffix: "FE",
+    roleName: "For Everyone",
+    subtitle: "(Community)",
+  },
+];
+
 export default function RegisterPage() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -78,7 +99,7 @@ export default function RegisterPage() {
     email: "",
     mobileNumber: "",
     dob: "",
-    userType: "Both",
+    registeredOptions: ["Find Care", "Find Opportunity", "For Everyone"],
     address: "",
     city: "",
     pincode: "",
@@ -200,8 +221,8 @@ export default function RegisterPage() {
       errs.dob = "Date of birth is required";
     }
 
-    if (!formData.userType) {
-      errs.userType = "Please select a user type";
+    if (!formData.registeredOptions || formData.registeredOptions.length === 0) {
+      errs.userType = "Please select at least one registration option";
     }
 
     if (!formData.address.trim()) {
@@ -230,6 +251,21 @@ export default function RegisterPage() {
     return Object.keys(errs).length === 0;
   };
 
+  const toggleRegistrationOption = (optionId) => {
+    setFormData((prev) => {
+      const current = prev.registeredOptions || [];
+      const next = current.includes(optionId)
+        ? current.filter((item) => item !== optionId)
+        : [...current, optionId];
+      return { ...prev, registeredOptions: next };
+    });
+    setErrors((prev) => {
+      const next = { ...prev };
+      delete next.userType;
+      return next;
+    });
+  };
+
   // ── Handle Register Submission ───────────────────────────────────────
   const handleRegisterSubmit = async (e) => {
     e.preventDefault();
@@ -239,31 +275,51 @@ export default function RegisterPage() {
     setSuccessMessage("");
 
     try {
-      let userTypesArray = [];
-      let selectedRoleName = "Care Receiver";
+      const selectedOpts = formData.registeredOptions || [];
+      const hasFindCare = selectedOpts.includes("Find Care");
+      const hasFindOpp = selectedOpts.includes("Find Opportunity");
+      const hasForEveryone = selectedOpts.includes("For Everyone");
 
-      if (formData.userType === "Both") {
-        userTypesArray = [
-          { roleName: "Care Giver" },
-          { roleName: "Care Receiver" },
-          { roleName: "Both" }
-        ];
-        selectedRoleName = "Both";
-      } else if (formData.userType === "Caregiver") {
-        userTypesArray = [{ roleName: "Care Giver" }];
-        selectedRoleName = "Care Giver";
-      } else {
-        userTypesArray = [{ roleName: "Care Receiver" }];
-        selectedRoleName = "Care Receiver";
-      }
+      const userTypesArray = [];
+      if (hasFindOpp) userTypesArray.push({ roleName: "Care Giver" });
+      if (hasFindCare) userTypesArray.push({ roleName: "Care Receiver" });
+      if (hasForEveryone) userTypesArray.push({ roleName: "For Everyone" });
+      if (hasFindCare && hasFindOpp) userTypesArray.push({ roleName: "Both" });
+
+      const selectedRoleName =
+        hasFindCare && hasFindOpp
+          ? "Both"
+          : hasFindOpp
+            ? "Care Giver"
+            : hasFindCare
+              ? "Care Receiver"
+              : "For Everyone";
+
+      const phone = formData.mobileNumber.trim();
+      const registrationIds = {};
+      const careNearnIds = [];
+      REGISTRATION_OPTIONS.forEach((opt) => {
+        if (selectedOpts.includes(opt.id)) {
+          const generatedId = `${phone}${opt.suffix}`;
+          careNearnIds.push(generatedId);
+          if (opt.suffix === "FC") registrationIds.findCare = generatedId;
+          if (opt.suffix === "FO") registrationIds.findOpportunity = generatedId;
+          if (opt.suffix === "FE") registrationIds.forEveryone = generatedId;
+        }
+      });
 
       const storedUser = {
         id: Date.now(),
+        careNearnId: careNearnIds[0] || `${phone}FC`,
+        careNearnIds,
+        registrationIds,
+        registeredOptions: selectedOpts,
         name: formData.fullName.trim(),
         firstName: formData.fullName.trim().split(" ")[0] || formData.fullName.trim(),
         lastName: formData.fullName.trim().split(" ").slice(1).join(" ") || "",
         email: formData.email.trim(),
-        phoneNumber: formData.mobileNumber,
+        emailId: formData.email.trim(),
+        phoneNumber: phone,
         dateOfBirth: formData.dob,
         userTypes: userTypesArray,
         selectedRole: selectedRoleName,
@@ -281,17 +337,14 @@ export default function RegisterPage() {
       existingUsers.push(storedUser);
       localStorage.setItem("registeredUsers", JSON.stringify(existingUsers));
 
-      localStorage.setItem("user", JSON.stringify(storedUser));
-      localStorage.setItem("selectedUserType", selectedRoleName === "Both" ? "Care Receiver" : selectedRoleName);
-      localStorage.setItem("loginTimestamp", String(Date.now()));
-
-      dispatch(updateProfile(storedUser));
-      dispatch(login());
-
-      setSuccessMessage("Account created successfully! Redirecting...");
+      setSuccessMessage(
+        `Account created! Your CareNearn ID(s): ${careNearnIds.join(", ")}. Redirecting to Login...`
+      );
+      setLoginCredential(phone);
       setTimeout(() => {
-        navigate("/?fromRegister=true");
-      }, 1200);
+        setActiveTab("signin");
+        navigate("/login");
+      }, 1400);
     } catch (err) {
       console.error("Register error:", err);
       setErrors((prev) => ({
@@ -347,7 +400,9 @@ export default function RegisterPage() {
         matchedUser = existingUsers.find(
           (u) =>
             u.phoneNumber === loginCredential ||
-            (u.emailId && u.emailId.toLowerCase() === loginCredential.toLowerCase())
+            (u.careNearnIds && u.careNearnIds.includes(loginCredential.trim())) ||
+            (u.emailId && u.emailId.toLowerCase() === loginCredential.toLowerCase()) ||
+            (u.email && u.email.toLowerCase() === loginCredential.toLowerCase())
         );
       }
 
@@ -366,11 +421,12 @@ export default function RegisterPage() {
       };
 
       const finalRole =
-        loginUserType === "Both"
-          ? "Care Receiver"
+        matchedUser?.selectedRole ||
+        (loginUserType === "Both"
+          ? "Both"
           : loginUserType === "Caregiver"
             ? "Care Giver"
-            : "Care Receiver";
+            : "Care Receiver");
 
       localStorage.setItem("user", JSON.stringify(activeUser));
       localStorage.setItem("selectedUserType", finalRole);
@@ -671,124 +727,91 @@ export default function RegisterPage() {
                       </div>
                     </div>
 
-                    {/* 3. User Type * (Both, Caregiver, User) */}
+                    {/* 3. Register For * (Find Care, Find Opportunity, For Everyone) */}
                     <div>
-                      <label className="block text-xs font-bold text-slate-800 mb-1">
-                        User Type <span className="text-[#E8436E]">*</span>
-                      </label>
-                      <div className="grid grid-cols-3 gap-2.5">
-                        {/* Option 1: Both */}
-                        <button
-                          type="button"
-                          onClick={() => setFormData((prev) => ({ ...prev, userType: "Both" }))}
-                          className={`flex flex-col items-center justify-center p-2.5 rounded-2xl border text-center transition-all cursor-pointer ${
-                            formData.userType === "Both"
-                              ? "border-rose-300 bg-[#FFF5F7] shadow-2xs"
-                              : "border-slate-200 bg-white hover:border-slate-300"
-                          }`}
-                        >
-                          <div className="w-full flex items-center justify-between mb-1 px-1">
-                            <span
-                              className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
-                                formData.userType === "Both"
-                                  ? "border-[#E8436E]"
-                                  : "border-slate-300"
-                              }`}
-                            >
-                              {formData.userType === "Both" && (
-                                <span className="w-2 h-2 rounded-full bg-[#E8436E]" />
-                              )}
-                            </span>
-                            <FiUsers
-                              className={`text-base ${
-                                formData.userType === "Both" ? "text-[#E8436E]" : "text-slate-600"
-                              }`}
-                            />
-                          </div>
-                          <span className="font-bold text-xs text-slate-900 leading-tight">
-                            Both
-                          </span>
-                          <span className="text-[10px] text-slate-500 leading-tight mt-0.5">
-                            (Caregiver & User)
-                          </span>
-                        </button>
-
-                        {/* Option 2: Caregiver */}
+                      <div className="flex items-center justify-between mb-1">
+                        <label className="block text-xs font-bold text-slate-800">
+                          Register For (Select one or more) <span className="text-[#E8436E]">*</span>
+                        </label>
                         <button
                           type="button"
                           onClick={() =>
-                            setFormData((prev) => ({ ...prev, userType: "Caregiver" }))
+                            setFormData((prev) => ({
+                              ...prev,
+                              registeredOptions: REGISTRATION_OPTIONS.map((o) => o.id),
+                            }))
                           }
-                          className={`flex flex-col items-center justify-center p-2.5 rounded-2xl border text-center transition-all cursor-pointer ${
-                            formData.userType === "Caregiver"
-                              ? "border-rose-300 bg-[#FFF5F7] shadow-2xs"
-                              : "border-slate-200 bg-white hover:border-slate-300"
-                          }`}
+                          className="text-[10px] font-bold text-[#E8436E] hover:underline cursor-pointer"
                         >
-                          <div className="w-full flex items-center justify-between mb-1 px-1">
-                            <span
-                              className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
-                                formData.userType === "Caregiver"
-                                  ? "border-[#E8436E]"
-                                  : "border-slate-300"
-                              }`}
-                            >
-                              {formData.userType === "Caregiver" && (
-                                <span className="w-2 h-2 rounded-full bg-[#E8436E]" />
-                              )}
-                            </span>
-                            <FiUser
-                              className={`text-base ${
-                                formData.userType === "Caregiver"
-                                  ? "text-[#E8436E]"
-                                  : "text-slate-600"
-                              }`}
-                            />
-                          </div>
-                          <span className="font-bold text-xs text-slate-900 leading-tight">
-                            Caregiver
-                          </span>
-                          <span className="text-[10px] text-transparent leading-tight mt-0.5 select-none">
-                            -
-                          </span>
-                        </button>
-
-                        {/* Option 3: User */}
-                        <button
-                          type="button"
-                          onClick={() => setFormData((prev) => ({ ...prev, userType: "User" }))}
-                          className={`flex flex-col items-center justify-center p-2.5 rounded-2xl border text-center transition-all cursor-pointer ${
-                            formData.userType === "User"
-                              ? "border-rose-300 bg-[#FFF5F7] shadow-2xs"
-                              : "border-slate-200 bg-white hover:border-slate-300"
-                          }`}
-                        >
-                          <div className="w-full flex items-center justify-between mb-1 px-1">
-                            <span
-                              className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
-                                formData.userType === "User"
-                                  ? "border-[#E8436E]"
-                                  : "border-slate-300"
-                              }`}
-                            >
-                              {formData.userType === "User" && (
-                                <span className="w-2 h-2 rounded-full bg-[#E8436E]" />
-                              )}
-                            </span>
-                            <FiHome
-                              className={`text-base ${
-                                formData.userType === "User" ? "text-[#E8436E]" : "text-slate-600"
-                              }`}
-                            />
-                          </div>
-                          <span className="font-bold text-xs text-slate-900 leading-tight">
-                            User
-                          </span>
-                          <span className="text-[10px] text-slate-500 leading-tight mt-0.5">
-                            (Seeking Care)
-                          </span>
+                          Select All 3
                         </button>
                       </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        {REGISTRATION_OPTIONS.map((opt) => {
+                          const isChecked = (formData.registeredOptions || []).includes(opt.id);
+                          const IconComp =
+                            opt.suffix === "FC"
+                              ? FiHome
+                              : opt.suffix === "FO"
+                                ? FiUser
+                                : FiUsers;
+                          return (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              onClick={() => toggleRegistrationOption(opt.id)}
+                              className={`flex flex-col items-center justify-center p-2.5 rounded-2xl border text-center transition-all cursor-pointer ${
+                                isChecked
+                                  ? "border-rose-300 bg-[#FFF5F7] shadow-2xs"
+                                  : "border-slate-200 bg-white hover:border-slate-300"
+                              }`}
+                            >
+                              <div className="w-full flex items-center justify-between mb-1 px-1">
+                                <span
+                                  className={`w-4 h-4 rounded-md border-2 flex items-center justify-center ${
+                                    isChecked
+                                      ? "border-[#E8436E] bg-[#E8436E] text-white"
+                                      : "border-slate-300"
+                                  }`}
+                                >
+                                  {isChecked && <FiCheck className="text-[10px]" />}
+                                </span>
+                                <IconComp
+                                  className={`text-base ${
+                                    isChecked ? "text-[#E8436E]" : "text-slate-600"
+                                  }`}
+                                />
+                              </div>
+                              <span className="font-bold text-xs text-slate-900 leading-tight">
+                                {opt.id}
+                              </span>
+                              <span className="text-[10px] text-slate-500 leading-tight mt-0.5">
+                                {opt.subtitle} · ID: {opt.suffix}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                      {formData.mobileNumber &&
+                        /^[6-9][0-9]{9}$/.test(formData.mobileNumber) &&
+                        (formData.registeredOptions || []).length > 0 && (
+                          <div className="mt-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-wrap items-center gap-1.5">
+                            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                              Your ID(s):
+                            </span>
+                            {REGISTRATION_OPTIONS.filter((o) =>
+                              formData.registeredOptions.includes(o.id)
+                            ).map((o) => (
+                              <span
+                                key={o.suffix}
+                                className="text-[11px] font-mono font-bold px-2 py-0.5 rounded-md bg-rose-50 text-[#E8436E] border border-rose-200/70"
+                              >
+                                {formData.mobileNumber}
+                                {o.suffix}
+                              </span>
+                            ))}
+                          </div>
+                        )}
                       {errors.userType && (
                         <p className="text-[10px] text-rose-500 mt-1">{errors.userType}</p>
                       )}
