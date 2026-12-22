@@ -1,5 +1,5 @@
 import React from "react";
-import { FaChild, FaUserFriends, FaHeartbeat } from "react-icons/fa";
+import { FaChild, FaHeartbeat } from "react-icons/fa";
 import {
   MdElderly,
   MdOutlineMenuBook,
@@ -35,19 +35,6 @@ export const AGE_CATEGORY_CARDS = [
     borderClass: "border-emerald-200/80 hover:border-emerald-400",
     activeClass: "border-emerald-600 ring-2 ring-emerald-500/25 shadow-md",
     checkBg: "bg-emerald-600",
-  },
-  {
-    id: "Everyone",
-    title: "Everyone",
-    subtitle: "All age groups together",
-    matchGroup: "Family",
-    image: "/find_opp/09_grandparent_child_gardening.avif",
-    icon: <FaUserFriends className="text-xl" />,
-    headerBg: "bg-amber-50/90",
-    iconBg: "bg-amber-100 text-amber-700",
-    borderClass: "border-amber-200/80 hover:border-amber-400",
-    activeClass: "border-amber-500 ring-2 ring-amber-400/25 shadow-md",
-    checkBg: "bg-amber-500",
   },
 ];
 
@@ -246,103 +233,6 @@ const CATEGORIES_BY_AGE = {
       ],
     },
   ],
-  Everyone: [
-    {
-      id: "games-puzzles",
-      title: "Games & Puzzles",
-      desc: "Board games, chess, carrom, puzzles, card games and family fun.",
-      image: "/find_opp/everyone_games.jpg",
-      badgeBg: "bg-orange-100 text-orange-700",
-      icon: <IoExtensionPuzzle className="text-lg" />,
-      activities: [
-        "Indoor games — chess, Ludo, carrom",
-        "Jigsaw puzzles — regular and 3D",
-        "Mathematical and logic puzzles",
-        "Card games and family tournaments",
-        "Outdoor sports — badminton, tennis, swimming",
-      ],
-    },
-    {
-      id: "arts-performance",
-      title: "Arts & Performance",
-      desc: "Music, dance, theatre, painting, crafts and shared creative sessions.",
-      image: "/find_opp/02_art_painting.avif",
-      badgeBg: "bg-rose-100 text-rose-700",
-      icon: <MdPalette className="text-lg" />,
-      activities: [
-        "Music and group singing",
-        "Dance and movement",
-        "Theatre and storytelling",
-        "Painting and drawing",
-        "Creative arts and crafts",
-        "Creative expression in any field",
-      ],
-    },
-    {
-      id: "technology-making",
-      title: "Technology & Making",
-      desc: "Digital skills, coding, LEGO, photography, cooking and DIY projects.",
-      image: "/find_opp/everyone_tech.jpg",
-      badgeBg: "bg-emerald-100 text-emerald-700",
-      icon: <MdPrecisionManufacturing className="text-lg" />,
-      activities: [
-        "Digital skills and smartphone help",
-        "Create computer games and apps",
-        "LEGO and family building projects",
-        "Photography and memory albums",
-        "Build and invent DIY projects",
-        "Intergenerational cooking and baking",
-      ],
-    },
-    {
-      id: "reading-writing",
-      title: "Reading & Writing",
-      desc: "Reading aloud, book clubs, memoir writing, creative writing and stories.",
-      image: "/find_opp/everyone_reading.jpg",
-      badgeBg: "bg-purple-100 text-purple-700",
-      icon: <MdOutlineMenuBook className="text-lg" />,
-      activities: [
-        "Reading aloud across generations",
-        "Community book clubs",
-        "Literature and poetry sharing",
-        "Creative and memoir writing",
-        "Writing and publishing stories",
-      ],
-    },
-    {
-      id: "wellness-fitness",
-      title: "Wellness & Fitness",
-      desc: "Yoga, walking groups, outdoor play, mindfulness and active living.",
-      image: "/find_opp/everyone_wellness.jpg",
-      badgeBg: "bg-lime-100 text-lime-700",
-      icon: <FaHeartbeat className="text-lg" />,
-      activities: [
-        "Yoga and stretching",
-        "Walking and park groups",
-        "Outdoor games and sports",
-        "Dance fitness",
-        "Mindfulness and relaxation",
-        "Healthy living and well-being",
-      ],
-    },
-    {
-      id: "discovery-experiments",
-      title: "Discovery & Experiments",
-      desc: "Gardening, science, nature walks, lifelong learning and shared projects.",
-      image: "/find_opp/09_grandparent_child_gardening.avif",
-      badgeBg: "bg-sky-100 text-sky-700",
-      icon: <MdOutlineScience className="text-lg" />,
-      activities: [
-        "Gardening and plant care",
-        "Nature walks and exploration",
-        "Science experiments and models",
-        "Lifelong learning and skill exchange",
-        "Hands-on problem-solving",
-        "Community hobby projects",
-        "Something else you would like to explore",
-      ],
-    },
-  ],
 };
 
 export function getCategoriesForAgeGroups(selectedGroups) {
@@ -360,8 +250,8 @@ export function getCategoriesForAgeGroups(selectedGroups) {
     return CATEGORIES_BY_AGE[groups[0]];
   }
 
-  // Merge multiple selected groups (e.g., Children + Seniors + Everyone) preserving order
-  const primary = CATEGORIES_BY_AGE[groups[0]] || CATEGORIES_BY_AGE.Everyone;
+  // Merge multiple selected groups (e.g., Children + Seniors) preserving order
+  const primary = CATEGORIES_BY_AGE[groups[0]] || CATEGORIES_BY_AGE.Children;
   return primary.map((cat) => {
     const mergedActivities = new Set(cat.activities);
     groups.slice(1).forEach((g) => {

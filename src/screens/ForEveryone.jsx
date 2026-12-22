@@ -130,7 +130,7 @@ export default function ForEveryone() {
   };
 
   return (
-    <div className="flex flex-col min-h-screen bg-white font-sans overflow-x-hidden">
+    <div className="flex flex-col min-h-screen bg-white font-sans overflow-x-clip">
       <Navbar />
 
       <main className="flex-grow max-w-7xl mx-auto px-4 sm:px-8 lg:px-14 py-4 sm:py-6 w-full space-y-5">
