@@ -729,7 +729,7 @@ export default function FindHelp() {
           HERO HEADER & VALUE BANNER
           ══════════════════════════════════════════════════════════════ */}
       <DiscoveryHero
-        badgeText="CareNearn • Identify Your Need"
+        badgeText="CareNearn — Identify Your Need"
         title="What would you like to explore?"
         description={
           <>
@@ -824,8 +824,8 @@ export default function FindHelp() {
                   type="button"
                   onClick={() => setConnectionMode(mode.id)}
                   className={`w-full text-left p-3.5 rounded-2xl border transition-all duration-200 cursor-pointer flex items-center justify-between ${isSelected
-                      ? "bg-[#edf7f6] border-teal-400 text-teal-950 font-bold ring-2 ring-teal-200/80"
-                      : "bg-slate-50/80 border-slate-200/80 text-slate-700 hover:bg-slate-100/80"
+                    ? "bg-[#edf7f6] border-teal-400 text-teal-950 font-bold ring-2 ring-teal-200/80"
+                    : "bg-slate-50/80 border-slate-200/80 text-slate-700 hover:bg-slate-100/80"
                     }`}
                 >
                   <div>
@@ -860,8 +860,8 @@ export default function FindHelp() {
                   type="button"
                   onClick={() => setFrequency(freq)}
                   className={`w-full text-left p-3 rounded-2xl border text-xs sm:text-sm transition-all duration-200 cursor-pointer flex items-center justify-between ${isSelected
-                      ? "bg-rose-50/80 border-rose-400 text-[#112540] font-bold ring-2 ring-rose-200/80"
-                      : "bg-slate-50/80 border-slate-200/80 text-slate-700 hover:bg-slate-100/80"
+                    ? "bg-rose-50/80 border-rose-400 text-[#112540] font-bold ring-2 ring-rose-200/80"
+                    : "bg-slate-50/80 border-slate-200/80 text-slate-700 hover:bg-slate-100/80"
                     }`}
                 >
                   <span>{freq}</span>

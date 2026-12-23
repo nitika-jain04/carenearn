@@ -39,8 +39,8 @@ export default function MatchResults() {
     isFindCare
       ? state.connectionMode || "Either — online or in person"
       : state.participationMode === "Both" || !state.participationMode
-      ? "Either — online or in person"
-      : state.participationMode
+        ? "Either — online or in person"
+        : state.participationMode
   );
   const [locality, setLocality] = useState(state.locality || "");
   const [paymentPreference, setPaymentPreference] = useState(
@@ -127,13 +127,11 @@ export default function MatchResults() {
     setActiveChatPerson(person);
     if (!chatMessages[person.id]) {
       const greeting = isFindCare
-        ? `Namaste! I noticed you are looking for ${
-            supportFor || "care"
-          } support${
-            selectedItems.length > 0
-              ? ` in ${selectedItems.slice(0, 2).join(", ")}`
-              : ""
-          }. How can I help?`
+        ? `Namaste! I noticed you are looking for ${supportFor || "care"
+        } support${selectedItems.length > 0
+          ? ` in ${selectedItems.slice(0, 2).join(", ")}`
+          : ""
+        }. How can I help?`
         : `Namaste! Thanks for reaching out about our ${person.title.toLowerCase()} request. Would love to discuss timings and activities!`;
 
       setChatMessages((prev) => ({
@@ -300,11 +298,10 @@ export default function MatchResults() {
                 key={m}
                 type="button"
                 onClick={() => setConnectionMode(m)}
-                className={`px-3.5 py-1.5 rounded-full font-semibold transition-all cursor-pointer ${
-                  connectionMode === m
+                className={`px-3.5 py-1.5 rounded-full font-semibold transition-all cursor-pointer ${connectionMode === m
                     ? "bg-[#E8436E] text-white shadow-xs"
                     : "text-slate-600 hover:text-[#E8436E]"
-                }`}
+                  }`}
               >
                 {m.replace("Either — online or in person", "All Modes")}
               </button>
@@ -317,14 +314,14 @@ export default function MatchResults() {
           connectWith.length > 0 ||
           locality ||
           paymentPreference !== "Open to both") && (
-          <button
-            type="button"
-            onClick={handleResetFilters}
-            className="text-xs font-bold text-[#E8436E] hover:underline cursor-pointer self-start sm:self-center"
-          >
-            Reset all filters &amp; show all ({directory.length})
-          </button>
-        )}
+            <button
+              type="button"
+              onClick={handleResetFilters}
+              className="text-xs font-bold text-[#E8436E] hover:underline cursor-pointer self-start sm:self-center"
+            >
+              Reset all filters &amp; show all ({directory.length})
+            </button>
+          )}
       </div>
 
       {/* ── Results Grid ────────────────────────────────────────────────────── */}
@@ -442,11 +439,10 @@ export default function MatchResults() {
                       return (
                         <span
                           key={skill}
-                          className={`text-[11px] px-2.5 py-0.5 rounded-lg border font-medium ${
-                            isHighlighted
+                          className={`text-[11px] px-2.5 py-0.5 rounded-lg border font-medium ${isHighlighted
                               ? "bg-rose-100 text-[#E8436E] border-rose-300 font-bold"
                               : "bg-slate-50 text-slate-600 border-slate-200/80"
-                          }`}
+                            }`}
                         >
                           {skill}
                         </span>
@@ -538,7 +534,7 @@ export default function MatchResults() {
                       className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-gradient-to-r from-[#E8436E] to-rose-500 hover:from-[#d6335d] hover:to-rose-600 text-white text-xs sm:text-sm font-bold transition-all shadow-sm shadow-rose-500/20 cursor-pointer active:scale-95 shrink-0"
                     >
                       <FaLock className="text-xs" />
-                      <span>Unlock details (₹20)</span>
+                      <span>Pay to talk (₹20)</span>
                     </button>
                   ) : (
                     <a
@@ -660,17 +656,15 @@ export default function MatchResults() {
                   className={`flex ${msg.sender === "user" ? "justify-end" : "justify-start"}`}
                 >
                   <div
-                    className={`max-w-[80%] p-3 rounded-2xl ${
-                      msg.sender === "user"
+                    className={`max-w-[80%] p-3 rounded-2xl ${msg.sender === "user"
                         ? "bg-gradient-to-r from-[#E8436E] to-rose-500 text-white rounded-tr-xs"
                         : "bg-white text-slate-800 rounded-tl-xs border border-rose-100 shadow-2xs"
-                    }`}
+                      }`}
                   >
                     <p className="leading-relaxed">{msg.text}</p>
                     <span
-                      className={`text-[9px] block text-right mt-1 ${
-                        msg.sender === "user" ? "text-rose-100" : "text-slate-400"
-                      }`}
+                      className={`text-[9px] block text-right mt-1 ${msg.sender === "user" ? "text-rose-100" : "text-slate-400"
+                        }`}
                     >
                       {msg.time}
                     </span>
