@@ -26,67 +26,89 @@ export function DiscoveryHero({
   description,
   calloutCards,
 }) {
+  const hasCallouts = Array.isArray(calloutCards) && calloutCards.length > 0;
+
   return (
-    <section className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#fdf2ee] via-[#FAF7F5] to-[#edf7f6] border border-rose-100/90 p-6 sm:p-9 shadow-sm">
-      <div className="absolute -top-24 -right-24 w-72 h-72 bg-rose-200/30 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute -bottom-24 -left-24 w-72 h-72 bg-teal-200/25 rounded-full blur-3xl pointer-events-none" />
+    <section className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#fdf2ee] via-white to-[#edf7f6] border border-rose-200/70 shadow-sm">
+      {/* Top gradient accent bar */}
+      <div className="h-1.5 w-full bg-gradient-to-r from-[#E8436E] via-amber-400 to-teal-500" />
 
-      <div className="max-w-4xl space-y-3.5 relative z-10">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 border border-rose-200/80 text-[#E8436E] text-xs font-bold uppercase tracking-wider shadow-2xs">
-          <IoSparkles className="text-[#E8436E]" />
-          <span>{badgeText}</span>
-        </div>
+      <div className="relative p-6 sm:p-8 lg:p-10">
+        <div className="absolute -top-24 -right-24 w-72 h-72 bg-rose-200/25 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-24 -left-24 w-72 h-72 bg-teal-200/25 rounded-full blur-3xl pointer-events-none" />
 
-        {eyebrowNote && (
-          <p className="text-xs sm:text-sm font-semibold text-slate-500 uppercase tracking-wider">
-            {eyebrowNote}
-          </p>
-        )}
-
-        <h1 className="font-serif-display text-3xl sm:text-4xl lg:text-[2.65rem] font-bold text-[#112540] tracking-tight leading-[1.15]">
-          {title}
-        </h1>
-
-        {highlightSubtitle && (
-          <p className="text-base sm:text-lg font-semibold text-[#E8436E]">
-            {highlightSubtitle}
-          </p>
-        )}
-
-        <div className="text-sm sm:text-base text-slate-600 leading-relaxed font-medium max-w-2xl">
-          {description}
-        </div>
-
-        {calloutCards && calloutCards.length > 0 && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-3">
-            {calloutCards.map((card, idx) => (
-              <div
-                key={idx}
-                className={`flex items-start gap-3.5 p-4 rounded-2xl bg-white/95 border shadow-xs ${card.accent === "teal"
-                  ? "border-teal-100/90"
-                  : "border-rose-100/90"
-                  }`}
-              >
-                <div
-                  className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 text-base border ${card.accent === "teal"
-                    ? "bg-teal-50 text-teal-600 border-teal-100"
-                    : "bg-rose-50 text-[#E8436E] border-rose-100"
-                    }`}
-                >
-                  {card.icon}
-                </div>
-                <div>
-                  <h4 className="text-xs sm:text-sm font-bold text-[#112540]">
-                    {card.title}
-                  </h4>
-                  <p className="text-xs text-slate-600 leading-snug mt-0.5">
-                    {card.description}
-                  </p>
-                </div>
+        <div
+          className={`relative z-10 ${
+            hasCallouts
+              ? "grid grid-cols-1 lg:grid-cols-12 lg:items-center gap-6 lg:gap-8"
+              : "max-w-3xl"
+          }`}
+        >
+          <div className={`${hasCallouts ? "lg:col-span-7" : ""} space-y-3.5`}>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-rose-200/80 text-[#E8436E] text-xs font-bold uppercase tracking-wider shadow-2xs">
+                <IoSparkles className="text-[#E8436E]" />
+                <span>{badgeText}</span>
               </div>
-            ))}
+
+              {eyebrowNote && (
+                <span className="text-[11px] sm:text-xs font-semibold text-slate-500 tracking-wide">
+                  {eyebrowNote}
+                </span>
+              )}
+            </div>
+
+            <h1 className="font-serif-display text-3xl sm:text-4xl lg:text-[2.65rem] font-bold text-[#112540] tracking-tight leading-[1.14]">
+              {title}
+            </h1>
+
+            {highlightSubtitle && (
+              <p className="text-base sm:text-lg font-semibold text-[#E8436E]">
+                {highlightSubtitle}
+              </p>
+            )}
+
+            <div className="text-sm sm:text-base text-slate-600 leading-relaxed font-medium max-w-2xl">
+              {description}
+            </div>
           </div>
-        )}
+
+          {hasCallouts && (
+            <div className="lg:col-span-5 space-y-3">
+              {calloutCards.map((card, idx) => {
+                const isTeal = card.accent === "teal";
+                return (
+                  <div
+                    key={idx}
+                    className={`flex items-start gap-3.5 p-4 rounded-2xl bg-white/95 backdrop-blur-xs border shadow-xs hover:shadow-md transition-all duration-200 ${
+                      isTeal
+                        ? "border-teal-200/80 hover:border-teal-300"
+                        : "border-rose-200/80 hover:border-rose-300"
+                    }`}
+                  >
+                    <div
+                      className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 text-base border shadow-2xs ${
+                        isTeal
+                          ? "bg-teal-50 text-teal-600 border-teal-100"
+                          : "bg-rose-50 text-[#E8436E] border-rose-100"
+                      }`}
+                    >
+                      {card.icon}
+                    </div>
+                    <div className="min-w-0">
+                      <h4 className="text-xs sm:text-sm font-bold text-[#112540]">
+                        {card.title}
+                      </h4>
+                      <p className="text-xs text-slate-600 leading-snug mt-0.5">
+                        {card.description}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
       </div>
     </section>
   );
