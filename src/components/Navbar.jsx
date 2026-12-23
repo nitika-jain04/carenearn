@@ -15,7 +15,8 @@ import {
   FiHeart,
   FiMail,
   FiRepeat,
-  FiShield
+  FiShield,
+  FiCalendar,
 } from "react-icons/fi";
 import { logout } from "../../store/actions";
 
@@ -344,6 +345,15 @@ const Navbar = () => {
                         <FiUser className="text-gray-400" />
                         <span>My Profile</span>
                       </Link>
+
+                      <Link
+                        to="/bookings"
+                        onClick={() => setProfileDropdownOpen(false)}
+                        className="flex items-center gap-2 px-4 py-2 text-xs font-bold text-gray-700 hover:bg-rose-50 hover:text-rose-600 transition"
+                      >
+                        <FiCalendar className="text-gray-400" />
+                        <span>Bookings</span>
+                      </Link>
                     </>
                   )}
 
@@ -540,14 +550,24 @@ const Navbar = () => {
                 {isLoggedIn ? (
                   <>
                     {!isAdmin && (
-                      <Link
-                        to="/my-profile"
-                        onClick={closeMenu}
-                        className="w-full flex items-center justify-center gap-2 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 font-bold text-sm text-gray-800 transition"
-                      >
-                        <FiUser className="w-4 h-4 text-gray-600" />
-                        <span>My Profile</span>
-                      </Link>
+                      <div className="grid grid-cols-2 gap-2">
+                        <Link
+                          to="/my-profile"
+                          onClick={closeMenu}
+                          className="flex items-center justify-center gap-2 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 font-bold text-sm text-gray-800 transition"
+                        >
+                          <FiUser className="w-4 h-4 text-gray-600" />
+                          <span>My Profile</span>
+                        </Link>
+                        <Link
+                          to="/bookings"
+                          onClick={closeMenu}
+                          className="flex items-center justify-center gap-2 py-3 rounded-2xl bg-rose-50 hover:bg-rose-100 font-bold text-sm text-rose-700 transition"
+                        >
+                          <FiCalendar className="w-4 h-4 text-rose-600" />
+                          <span>Bookings</span>
+                        </Link>
+                      </div>
                     )}
                     <button
                       onClick={handleLogout}

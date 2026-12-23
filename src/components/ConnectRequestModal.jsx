@@ -119,11 +119,23 @@ export default function ConnectRequestModal({
         ? searchContext.selectedItems.join(", ")
         : person.skills?.slice(0, 4).join(", ") || "General";
 
-    const emailSubject = `[CareNearn] Service Connection Request (${referenceId}) — ${bookerName.trim()} → ${person.name}`;
+    const receiverEmail = isFindCare ? bookerEmail.trim() : (person.email || "");
+    const giverEmail = isFindCare ? (person.email || "") : bookerEmail.trim();
+    const ccList = [receiverEmail, giverEmail].filter(
+      (em) => em && em !== ADMIN_EMAIL
+    );
+    const uniqueRecipients = Array.from(new Set([ADMIN_EMAIL, ...ccList]));
+
+    const emailSubject = `[CareNearn] Match Request (${referenceId}) — ${bookerName.trim()} → ${person.name}`;
 
     const emailBody = [
-      `New Service Connection Request — ${referenceId}`,
+      `New Match Request — ${referenceId}`,
       `==================================================`,
+      ``,
+      `EMAIL RECIPIENTS:`,
+      `• Admin: ${ADMIN_EMAIL}`,
+      `• Care Receiver: ${isFindCare ? bookerName.trim() : person.name} (${receiverEmail || "Registered email on file"})`,
+      `• Care Giver: ${isFindCare ? person.name : bookerName.trim()} (${giverEmail || "Registered email on file"})`,
       ``,
       `REQUESTED SCHEDULE:`,
       `• Date: ${readableDate} (${serviceDate})`,
@@ -133,7 +145,7 @@ export default function ConnectRequestModal({
       `• Requested Activities/Skills: ${selectedSkillsText}`,
       notes.trim() ? `• Additional Notes: ${notes.trim()}` : null,
       ``,
-      `INFO OF PERSON BOOKING:`,
+      `INFO OF PERSON REQUESTING (${isFindCare ? "Care Receiver" : "Care Giver"}):`,
       `• Name: ${bookerName.trim()}`,
       `• Email: ${bookerEmail.trim()}`,
       `• Phone: ${bookerPhone.trim()}`,
@@ -142,11 +154,12 @@ export default function ConnectRequestModal({
       searchContext.supportFor ? `• Support For: ${searchContext.supportFor}` : null,
       searchContext.ageGroup ? `• Age Group: ${searchContext.ageGroup}` : null,
       ``,
-      `INFO OF PERSON REQUESTED (${roleLabel}):`,
+      `INFO OF MATCHED PERSON (${roleLabel}):`,
       `• Name: ${person.name}`,
       `• Profile ID: ${person.id}`,
       `• Title: ${person.title}`,
       `• Locality: ${person.locality} (${person.pincode || ""})`,
+      `• Email: ${person.email || "On file with Admin"}`,
       `• Phone: ${person.fullPhone || person.maskedPhone}`,
       `• Address: ${person.fullAddress || person.maskedAddress}`,
       `• Skills: ${(person.skills || []).join(", ")}`,
@@ -154,7 +167,8 @@ export default function ConnectRequestModal({
       .filter((line) => line !== null)
       .join("\n");
 
-    const mailtoUrl = `mailto:${ADMIN_EMAIL}?subject=${encodeURIComponent(
+    const ccParam = ccList.length > 0 ? `cc=${encodeURIComponent(ccList.join(","))}&` : "";
+    const mailtoUrl = `mailto:${ADMIN_EMAIL}?${ccParam}subject=${encodeURIComponent(
       emailSubject
     )}&body=${encodeURIComponent(emailBody)}`;
 
@@ -165,6 +179,10 @@ export default function ConnectRequestModal({
       address: bookerAddress.trim() || "Not provided",
       subject: emailSubject,
       message: emailBody,
+      adminEmail: ADMIN_EMAIL,
+      receiverEmail: receiverEmail || undefined,
+      giverEmail: giverEmail || undefined,
+      recipients: uniqueRecipients,
     };
 
     // Persist locally for reference
@@ -174,6 +192,7 @@ export default function ConnectRequestModal({
       );
       existing.unshift({
         referenceId,
+        status: "pending",
         createdAt: new Date().toISOString(),
         serviceDate,
         serviceTime,
@@ -213,7 +232,7 @@ export default function ConnectRequestModal({
         throw new Error(`Server responded with ${response.status}`);
       }
 
-      toast.success("Service request emailed to Admin! ✉️");
+      toast.success("Match request emailed to Admin, Care Receiver & Care Giver! ✉️");
       setSubmissionResult({
         status: "sent",
         referenceId,
@@ -222,11 +241,13 @@ export default function ConnectRequestModal({
         emailSubject,
         emailBody,
         mailtoUrl,
+        receiverEmail,
+        giverEmail,
       });
     } catch (err) {
       clearTimeout(timeoutId);
       console.warn("Admin mail API unreachable, showing email app fallback:", err);
-      toast.info("Could not reach mail server. Use the email button below to send to Admin.");
+      toast.info("Could not reach mail server. Use the email button below to send to Admin, Receiver & Giver.");
       setSubmissionResult({
         status: "fallback",
         referenceId,
@@ -235,6 +256,8 @@ export default function ConnectRequestModal({
         emailSubject,
         emailBody,
         mailtoUrl,
+        receiverEmail,
+        giverEmail,
       });
     } finally {
       setIsSubmitting(false);
@@ -302,22 +325,44 @@ export default function ConnectRequestModal({
 
               <h4 className="font-serif-display text-xl font-bold text-[#112540]">
                 {submissionResult.status === "sent"
-                  ? "Request Sent to Admin!"
-                  : "Send Request via Email App"}
+                  ? "Match Request Emailed!"
+                  : "Send Match Request via Email App"}
               </h4>
 
               <p className="text-xs text-slate-600 leading-relaxed">
                 {submissionResult.status === "sent" ? (
                   <>
-                    Your service request has been emailed to{" "}
-                    <span className="font-semibold text-[#112540]">{ADMIN_EMAIL}</span>{" "}
-                    with both your details and {person.name}&apos;s profile.
+                    Your match request has been emailed to{" "}
+                    <span className="font-semibold text-[#112540]">Admin</span> (
+                    {ADMIN_EMAIL}),{" "}
+                    <span className="font-semibold text-[#112540]">
+                      Care Receiver
+                    </span>
+                    {submissionResult.receiverEmail
+                      ? ` (${submissionResult.receiverEmail})`
+                      : ""}
+                    , and{" "}
+                    <span className="font-semibold text-[#112540]">
+                      Care Giver
+                    </span>
+                    {submissionResult.giverEmail
+                      ? ` (${submissionResult.giverEmail})`
+                      : ""}
+                    .
                   </>
                 ) : (
                   <>
                     The backend mail server is currently unreachable. Click below to
-                    send this pre-filled request directly to{" "}
-                    <span className="font-semibold text-[#112540]">{ADMIN_EMAIL}</span>.
+                    send this pre-filled match request to{" "}
+                    <span className="font-semibold text-[#112540]">Admin</span>,{" "}
+                    <span className="font-semibold text-[#112540]">
+                      Care Receiver
+                    </span>
+                    , and{" "}
+                    <span className="font-semibold text-[#112540]">
+                      Care Giver
+                    </span>
+                    .
                   </>
                 )}
               </p>

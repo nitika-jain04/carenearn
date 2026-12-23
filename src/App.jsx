@@ -18,6 +18,7 @@ import UserDetails from "./screens/UserDetails";
 import ScrollToTop from "./components/ScrollToTop";
 import ForEveryone from "./screens/ForEveryone";
 import MatchResults from "./screens/MatchResults";
+import Bookings from "./screens/Bookings";
 
 // Root layout that wraps all routes — ensures scroll-to-top on every navigation
 function RootLayout() {
@@ -48,6 +49,7 @@ const router = createBrowserRouter([
       { path: "/care-nurturers", element: <CareNurturers /> },
       { path: "/for-everyone", element: <ForEveryone /> },
       { path: "/my-profile", element: <MyProfile /> },
+      { path: "/bookings", element: <Bookings /> },
       { path: "/login", element: <RegisterPage /> },
       { path: "/register", element: <RegisterPage /> },
       { path: "/register/register-form", element: <RegisterForm /> },

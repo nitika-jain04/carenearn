@@ -340,6 +340,8 @@ export function DiscoveryCtaBar({
   ctaLabel,
   ctaIcon,
   onCtaClick,
+  secondaryCtaLabel,
+  onSecondaryCtaClick,
   ctaDisabled = false,
   disabledHint,
   selectedLabel,
@@ -365,20 +367,32 @@ export function DiscoveryCtaBar({
         </div>
 
         <div className="flex flex-col items-stretch sm:items-end gap-2 shrink-0">
-          <button
-            type="button"
-            disabled={ctaDisabled}
-            onClick={onCtaClick}
-            className={`inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full font-bold text-sm sm:text-base transition-all shrink-0 group ${
-              ctaDisabled
-                ? "bg-white/15 text-slate-300 border border-white/15 cursor-not-allowed"
-                : "bg-gradient-to-r from-[#E8436E] to-rose-500 hover:from-[#d6335d] hover:to-rose-600 text-white shadow-lg shadow-rose-500/30 hover:shadow-xl cursor-pointer active:scale-95"
-            }`}
-          >
-            {ctaIcon}
-            <span>{ctaLabel}</span>
-            <FaArrowRight className={`text-xs transition-transform ${ctaDisabled ? "" : "group-hover:translate-x-1"}`} />
-          </button>
+          <div className="flex flex-wrap items-center justify-end gap-2.5">
+            {secondaryCtaLabel && onSecondaryCtaClick && (
+              <button
+                type="button"
+                onClick={onSecondaryCtaClick}
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/25 font-bold text-sm sm:text-base transition-all cursor-pointer active:scale-95 shrink-0"
+              >
+                <span>{secondaryCtaLabel}</span>
+                <FaArrowRight className="text-xs" />
+              </button>
+            )}
+            <button
+              type="button"
+              disabled={ctaDisabled}
+              onClick={onCtaClick}
+              className={`inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full font-bold text-sm sm:text-base transition-all shrink-0 group ${
+                ctaDisabled
+                  ? "bg-white/15 text-slate-300 border border-white/15 cursor-not-allowed"
+                  : "bg-gradient-to-r from-[#E8436E] to-rose-500 hover:from-[#d6335d] hover:to-rose-600 text-white shadow-lg shadow-rose-500/30 hover:shadow-xl cursor-pointer active:scale-95"
+              }`}
+            >
+              {ctaIcon}
+              <span>{ctaLabel}</span>
+              <FaArrowRight className={`text-xs transition-transform ${ctaDisabled ? "" : "group-hover:translate-x-1"}`} />
+            </button>
+          </div>
           {ctaDisabled && disabledHint && (
             <p className="text-[11px] text-amber-200/90 text-center sm:text-right">
               {disabledHint}

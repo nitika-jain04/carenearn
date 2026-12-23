@@ -3,7 +3,11 @@ import { useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { updateProfile } from "../../store/actions/index.js";
 import AuthPromptModal from "../components/AuthPromptModal";
-import { saveCareGiverToDirectory } from "../data/matchDirectory";
+import {
+  saveCareGiverToDirectory,
+  saveCareGiverSearchPreferences,
+  loadCareGiverSearchPreferences,
+} from "../data/matchDirectory";
 import {
   DiscoveryPageShell,
   DiscoveryHero,
@@ -426,6 +430,7 @@ function FindJob() {
 
   // Submission feedback state
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [savedSearchNotice, setSavedSearchNotice] = useState(null);
 
 
 
@@ -489,13 +494,24 @@ function FindJob() {
     }
 
     const saved = loadSavedFormForUser(user);
+    const lastSearch = loadCareGiverSearchPreferences(user);
     if (saved) {
       applyFormSnapshot(saved);
       setHasSavedForm(true);
       setIsEditing(false);
+    } else if (lastSearch) {
+      applyFormSnapshot(lastSearch);
+      setHasSavedForm(false);
+      setIsEditing(true);
     } else {
       setHasSavedForm(false);
       setIsEditing(true);
+    }
+
+    if (lastSearch?.hadNoResults) {
+      setSavedSearchNotice(lastSearch);
+    } else {
+      setSavedSearchNotice(null);
     }
   }, [isLoggedIn]);
 
@@ -651,20 +667,12 @@ function FindJob() {
       setShowAuthModal(true);
       return;
     }
+    const payload = buildCurrentPayload();
+    saveCareGiverSearchPreferences(currentUser, payload);
     navigate("/matches", {
       state: {
         mode: "find-opportunity",
-        connectWith,
-        selectedInterests,
-        participationMode,
-        engagementType,
-        preferredDays,
-        timeContribution,
-        paymentPreference,
-        selectedGoals,
-        selectedContributions,
-        selectedExperiences,
-        experienceDetails,
+        ...payload,
       },
     });
   };
@@ -679,7 +687,34 @@ function FindJob() {
         eyebrowNote="A Nurturer registration and opportunity discovery form"
         title="Share. Connect. Discover."
         highlightSubtitle="Your experience can make a difference."
-        description="Everyone has something valuable to share. Tell us what you enjoy, and let us help you discover meaningful opportunities."
+        description={
+          <div className="space-y-4">
+            <p>
+              Everyone has something valuable to share. Tell us what you enjoy, or jump straight in to check Care Receivers looking for support.
+            </p>
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <button
+                type="button"
+                onClick={handleDiscoverMatches}
+                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#E8436E] to-rose-500 hover:from-[#d6335d] hover:to-rose-600 px-6 py-2.5 text-xs sm:text-sm font-bold text-white shadow-md shadow-rose-500/25 hover:shadow-lg transition-all cursor-pointer active:scale-95 group"
+              >
+                <FaUserFriends className="text-sm" />
+                <span>Check Care Receivers</span>
+                <FaArrowRight className="text-xs group-hover:translate-x-0.5 transition-transform" />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const el = document.getElementById("opportunity-form-start");
+                  if (el) el.scrollIntoView({ behavior: "smooth" });
+                }}
+                className="inline-flex items-center gap-2 rounded-full bg-white hover:bg-rose-50 border border-rose-200 px-5 py-2.5 text-xs sm:text-sm font-bold text-[#112540] shadow-2xs transition-all cursor-pointer"
+              >
+                <span>Set Your Preferences</span>
+              </button>
+            </div>
+          </div>
+        }
       />
 
       {/* ══════════════════════════════════════════════════════════════
@@ -791,16 +826,45 @@ function FindJob() {
         </div>
       )}
 
+      {isLoggedIn && isCareGiver && savedSearchNotice && (
+        <div className="bg-teal-50/90 border border-teal-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="text-xs sm:text-sm text-teal-950">
+            <p className="font-bold">Previous Care Receiver Search Saved</p>
+            <p className="text-teal-800">
+              Your last search had no matching Care Receivers, so we saved your preferences. Check again anytime for newly registered Care Receivers.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              applyFormSnapshot(savedSearchNotice);
+              navigate("/matches", {
+                state: {
+                  mode: "find-opportunity",
+                  ...savedSearchNotice,
+                },
+              });
+            }}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition-colors cursor-pointer shrink-0"
+          >
+            <span>Check Saved Search</span>
+            <FaArrowRight className="text-[10px]" />
+          </button>
+        </div>
+      )}
+
       {/* ══════════════════════════════════════════════════════════════
           1 & 2. WHO WOULD YOU LIKE TO CONNECT WITH? & WHAT DO YOU ENJOY?
           ══════════════════════════════════════════════════════════════ */}
-      <AgeServiceSelector
+      <div id="opportunity-form-start" className="space-y-8 sm:space-y-10">
+        <AgeServiceSelector
         value={selectionsByAge}
         onChange={setSelectionsByAge}
         canEdit={ensureCanEdit}
         otherText={customOtherInterest}
         onOtherTextChange={(v) => handleTextChange(setCustomOtherInterest, v)}
       />
+      </div>
       {/* ══════════════════════════════════════════════════════════════
           3. AVAILABILITY AND PREFERENCES
           ══════════════════════════════════════════════════════════════ */}
@@ -1130,10 +1194,10 @@ function FindJob() {
         }
         description={
           !isLoggedIn
-            ? "Register or log in as a Care Giver to save your interests, availability, and service details."
+            ? "Register or log in as a Care Giver to save your interests, availability, and find matching Care Receivers."
             : isEditing
-              ? "Save all your selected services, availability, and experience. You can edit them anytime in the future."
-              : "Your saved service details are ready. Edit them anytime or discover matching opportunities."
+              ? "Save all your selected services, availability, and experience, or find matching Care Receivers right away."
+              : "Your saved service details are ready. Edit them anytime or discover matching Care Receivers."
         }
         ctaLabel={
           !isLoggedIn
@@ -1147,6 +1211,8 @@ function FindJob() {
                 : "Edit Service Details"
         }
         onCtaClick={handleSaveDetails}
+        secondaryCtaLabel={isLoggedIn && isCareGiver ? "Find Care Receivers" : undefined}
+        onSecondaryCtaClick={handleDiscoverMatches}
         selectedLabel="Selected interests"
         selectedItems={selectedInterests}
         emptyMessage="No specific interests chosen yet. Select from Step 2 above."
