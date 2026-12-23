@@ -11,6 +11,7 @@ import {
   SkillCategoryGrid,
   DiscoveryCtaBar,
   DiscoveryPhilosophyBanner,
+  GroupExploreBanner,
 } from "../components/CareDiscoveryTemplate";
 import {
   AGE_CATEGORY_CARDS,
@@ -507,14 +508,14 @@ export default function FindHelp() {
   const [showAuthModal, setShowAuthModal] = useState(false);
 
   // ─── Filter States ─────────────────────────────────────────────────────────
-  const [supportFor, setSupportFor] = useState("Children");
-  const [ageGroup, setAgeGroup] = useState("6 months to 12 years");
+  const [supportFor, setSupportFor] = useState("");
+  const [ageGroup, setAgeGroup] = useState("");
   const [selectedActivities, setSelectedActivities] = useState([]);
   const [expandedCategory, setExpandedCategory] = useState(null);
   const [customExplorationText, setCustomExplorationText] = useState("");
-  const [connectionMode, setConnectionMode] = useState("Either — online or in person");
-  const [frequency, setFrequency] = useState("Regular engagement");
-  const [doTogether, setDoTogether] = useState(true);
+  const [connectionMode, setConnectionMode] = useState("");
+  const [frequency, setFrequency] = useState("");
+  const [doTogether, setDoTogether] = useState(false);
   const [locality, setLocality] = useState("");
   const [activeCategoryFilter, setActiveCategoryFilter] = useState("All");
 
@@ -529,6 +530,14 @@ export default function FindHelp() {
 
   // Get 6 age-tailored skill categories for the selected group
   const filteredSkillCategories = getCategoriesForAgeGroups(supportFor);
+
+  const hasSelectedOptions =
+    Boolean(supportFor) ||
+    selectedActivities.length > 0 ||
+    Boolean(connectionMode) ||
+    Boolean(frequency) ||
+    doTogether ||
+    Boolean(locality.trim());
 
   const handleSelectSupportFor = (groupId) => {
     setSupportFor(groupId);
@@ -590,8 +599,11 @@ export default function FindHelp() {
     setSelectedActivities((prev) => prev.filter((a) => a !== activity));
   };
 
-  // Navigate to results page with selected values (requires registration/login)
+  // Navigate to results page with selected values (requires selection + registration/login)
   const handleFindMyMatch = () => {
+    if (!hasSelectedOptions) {
+      return;
+    }
     if (!isLoggedIn) {
       setShowAuthModal(true);
       return;
@@ -619,6 +631,7 @@ export default function FindHelp() {
 
     // Mode filter
     const matchesMode =
+      !connectionMode ||
       connectionMode === "Either — online or in person" ||
       nurturer.connectionModes.includes(connectionMode);
 
@@ -716,7 +729,7 @@ export default function FindHelp() {
           HERO HEADER & VALUE BANNER
           ══════════════════════════════════════════════════════════════ */}
       <DiscoveryHero
-        badgeText="CareNearn • Identify Your Need"
+        badgeText="CareNearn — Identify Your Need"
         title="What would you like to explore?"
         description={
           <>
@@ -811,8 +824,8 @@ export default function FindHelp() {
                   type="button"
                   onClick={() => setConnectionMode(mode.id)}
                   className={`w-full text-left p-3.5 rounded-2xl border transition-all duration-200 cursor-pointer flex items-center justify-between ${isSelected
-                      ? "bg-[#edf7f6] border-teal-400 text-teal-950 font-bold ring-2 ring-teal-200/80"
-                      : "bg-slate-50/80 border-slate-200/80 text-slate-700 hover:bg-slate-100/80"
+                    ? "bg-[#edf7f6] border-teal-400 text-teal-950 font-bold ring-2 ring-teal-200/80"
+                    : "bg-slate-50/80 border-slate-200/80 text-slate-700 hover:bg-slate-100/80"
                     }`}
                 >
                   <div>
@@ -847,8 +860,8 @@ export default function FindHelp() {
                   type="button"
                   onClick={() => setFrequency(freq)}
                   className={`w-full text-left p-3 rounded-2xl border text-xs sm:text-sm transition-all duration-200 cursor-pointer flex items-center justify-between ${isSelected
-                      ? "bg-rose-50/80 border-rose-400 text-[#112540] font-bold ring-2 ring-rose-200/80"
-                      : "bg-slate-50/80 border-slate-200/80 text-slate-700 hover:bg-slate-100/80"
+                    ? "bg-rose-50/80 border-rose-400 text-[#112540] font-bold ring-2 ring-rose-200/80"
+                    : "bg-slate-50/80 border-slate-200/80 text-slate-700 hover:bg-slate-100/80"
                     }`}
                 >
                   <span>{freq}</span>
@@ -929,11 +942,15 @@ export default function FindHelp() {
         ctaLabel="Find My Match"
         ctaIcon={<FaSearch className="text-sm group-hover:scale-110 transition-transform" />}
         onCtaClick={handleFindMyMatch}
+        ctaDisabled={!hasSelectedOptions}
+        disabledHint="Select at least one option above to find your match."
         selectedLabel="Selected activities"
         selectedItems={selectedActivities}
         emptyMessage="No specific activities chosen yet. (All skills will be matched)"
         onRemoveItem={removeActivity}
       />
+
+      <GroupExploreBanner />
 
       {/* ══════════════════════════════════════════════════════════════
           THE IMPORTANT MATCHING PRINCIPLE (FEATURE SECTION)

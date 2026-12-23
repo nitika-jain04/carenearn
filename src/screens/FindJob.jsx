@@ -3,15 +3,18 @@ import { useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { updateProfile } from "../../store/actions/index.js";
 import AuthPromptModal from "../components/AuthPromptModal";
-import { saveCareGiverToDirectory } from "../data/matchDirectory";
+import {
+  saveCareGiverToDirectory,
+  saveCareGiverSearchPreferences,
+  loadCareGiverSearchPreferences,
+} from "../data/matchDirectory";
 import {
   DiscoveryPageShell,
   DiscoveryHero,
   DiscoveryStepCard,
-  AgeCategoryCardsGrid,
-  SkillCategoryGrid,
   DiscoveryCtaBar,
   DiscoveryPhilosophyBanner,
+  GroupExploreBanner,
 } from "../components/CareDiscoveryTemplate";
 import {
   AGE_CATEGORY_CARDS,
@@ -31,6 +34,9 @@ import {
   FaEdit,
   FaSave,
   FaInfoCircle,
+  FaLaptop,
+  FaMapMarkerAlt,
+  FaGlobe,
 } from "react-icons/fa";
 import {
   MdOutlineMenuBook,
@@ -40,6 +46,7 @@ import {
   MdElderly,
 } from "react-icons/md";
 import { IoExtensionPuzzle } from "react-icons/io5";
+import AgeServiceSelector, { activitiesForAge } from "../components/AgeServiceSelector";
 
 // ─── 1. 5 Main Interest Groups with exact sub-activities ────────────────────
 const interestCategories = [
@@ -399,8 +406,6 @@ function FindJob() {
   const [lastSavedAt, setLastSavedAt] = useState(null);
 
   // Step 1 state
-  const [expandedCategory, setExpandedCategory] = useState(null);
-  const [selectedInterests, setSelectedInterests] = useState([]);
   const [customOtherInterest, setCustomOtherInterest] = useState("");
 
   // Step 2 state
@@ -408,8 +413,10 @@ function FindJob() {
   const [selectedExperiences, setSelectedExperiences] = useState([]);
   const [experienceDetails, setExperienceDetails] = useState("");
 
-  // Step 3 state
-  const [connectWith, setConnectWith] = useState(["Children"]);
+
+  const [selectionsByAge, setSelectionsByAge] = useState({ Children: [] });
+  const connectWith = Object.keys(selectionsByAge);
+  const selectedInterests = [...new Set(Object.values(selectionsByAge).flat())];
 
   // Step 4 state
   const [selectedGoals, setSelectedGoals] = useState([]);
@@ -423,32 +430,20 @@ function FindJob() {
 
   // Submission feedback state
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [savedSearchNotice, setSavedSearchNotice] = useState(null);
 
-  // Filter Step 2 services based on selected age categories in Step 1 (connectWith)
-  const filteredInterestCategories = getCategoriesForAgeGroups(connectWith);
 
-  const allowedInterestsSet = new Set(
-    filteredInterestCategories.flatMap((cat) => cat.activities)
-  );
-
-  // Prune selected interests when age categories change
-  useEffect(() => {
-    setSelectedInterests((prev) =>
-      prev.filter((act) => allowedInterestsSet.has(act))
-    );
-    if (
-      expandedCategory &&
-      !filteredInterestCategories.some((cat) => cat.id === expandedCategory)
-    ) {
-      setExpandedCategory(filteredInterestCategories[0]?.id || null);
-    }
-  }, [connectWith]);
 
   const applyFormSnapshot = (saved) => {
     if (!saved) return;
-    if (Array.isArray(saved.connectWith)) setConnectWith(saved.connectWith);
-    if (Array.isArray(saved.selectedInterests))
-      setSelectedInterests(saved.selectedInterests);
+    if (saved.selectionsByAge) {
+      setSelectionsByAge(saved.selectionsByAge);
+    } else if (Array.isArray(saved.connectWith)) {
+      setSelectionsByAge(Object.fromEntries(saved.connectWith.map((age) => [
+        age,
+        (saved.selectedInterests || []).filter((a) => activitiesForAge(age).includes(a)),
+      ])));
+    }
     if (typeof saved.customOtherInterest === "string")
       setCustomOtherInterest(saved.customOtherInterest);
     if (Array.isArray(saved.selectedContributions))
@@ -499,13 +494,24 @@ function FindJob() {
     }
 
     const saved = loadSavedFormForUser(user);
+    const lastSearch = loadCareGiverSearchPreferences(user);
     if (saved) {
       applyFormSnapshot(saved);
       setHasSavedForm(true);
       setIsEditing(false);
+    } else if (lastSearch) {
+      applyFormSnapshot(lastSearch);
+      setHasSavedForm(false);
+      setIsEditing(true);
     } else {
       setHasSavedForm(false);
       setIsEditing(true);
+    }
+
+    if (lastSearch?.hadNoResults) {
+      setSavedSearchNotice(lastSearch);
+    } else {
+      setSavedSearchNotice(null);
     }
   }, [isLoggedIn]);
 
@@ -535,30 +541,14 @@ function FindJob() {
 
   const toggleItem = (list, setList, value) => {
     if (!ensureCanEdit()) return;
+
     setList((prev) =>
-      prev.includes(value) ? prev.filter((item) => item !== value) : [...prev, value]
+      prev.includes(value)
+        ? prev.filter((item) => item !== value)
+        : [...prev, value]
     );
   };
 
-  const handleCategoryPictureClick = (catId) => {
-    setExpandedCategory((prev) => (prev === catId ? null : catId));
-  };
-
-  const selectAllInCategory = (cat) => {
-    if (!ensureCanEdit()) return;
-    setSelectedInterests((prev) => {
-      const next = new Set(prev);
-      cat.activities.forEach((act) => next.add(act));
-      return Array.from(next);
-    });
-  };
-
-  const clearCategoryActivities = (cat) => {
-    if (!ensureCanEdit()) return;
-    setSelectedInterests((prev) =>
-      prev.filter((act) => !cat.activities.includes(act))
-    );
-  };
 
   const handleSingleSelect = (setter, value) => {
     if (!ensureCanEdit()) return;
@@ -572,6 +562,7 @@ function FindJob() {
 
   const buildCurrentPayload = () => ({
     connectWith,
+    selectionsByAge,
     selectedInterests,
     customOtherInterest,
     selectedContributions,
@@ -676,20 +667,12 @@ function FindJob() {
       setShowAuthModal(true);
       return;
     }
+    const payload = buildCurrentPayload();
+    saveCareGiverSearchPreferences(currentUser, payload);
     navigate("/matches", {
       state: {
         mode: "find-opportunity",
-        connectWith,
-        selectedInterests,
-        participationMode,
-        engagementType,
-        preferredDays,
-        timeContribution,
-        paymentPreference,
-        selectedGoals,
-        selectedContributions,
-        selectedExperiences,
-        experienceDetails,
+        ...payload,
       },
     });
   };
@@ -704,7 +687,34 @@ function FindJob() {
         eyebrowNote="A Nurturer registration and opportunity discovery form"
         title="Share. Connect. Discover."
         highlightSubtitle="Your experience can make a difference."
-        description="Everyone has something valuable to share. Tell us what you enjoy, and let us help you discover meaningful opportunities."
+        description={
+          <div className="space-y-4">
+            <p>
+              Everyone has something valuable to share. Tell us what you enjoy, or jump straight in to check Care Receivers looking for support.
+            </p>
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <button
+                type="button"
+                onClick={handleDiscoverMatches}
+                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#E8436E] to-rose-500 hover:from-[#d6335d] hover:to-rose-600 px-6 py-2.5 text-xs sm:text-sm font-bold text-white shadow-md shadow-rose-500/25 hover:shadow-lg transition-all cursor-pointer active:scale-95 group"
+              >
+                <FaUserFriends className="text-sm" />
+                <span>Check Care Receivers</span>
+                <FaArrowRight className="text-xs group-hover:translate-x-0.5 transition-transform" />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const el = document.getElementById("opportunity-form-start");
+                  if (el) el.scrollIntoView({ behavior: "smooth" });
+                }}
+                className="inline-flex items-center gap-2 rounded-full bg-white hover:bg-rose-50 border border-rose-200 px-5 py-2.5 text-xs sm:text-sm font-bold text-[#112540] shadow-2xs transition-all cursor-pointer"
+              >
+                <span>Set Your Preferences</span>
+              </button>
+            </div>
+          </div>
+        }
       />
 
       {/* ══════════════════════════════════════════════════════════════
@@ -816,113 +826,110 @@ function FindJob() {
         </div>
       )}
 
-      {/* ══════════════════════════════════════════════════════════════
-          1. WHO WOULD YOU LIKE TO CONNECT WITH?
-          ══════════════════════════════════════════════════════════════ */}
-      <DiscoveryStepCard
-        stepNumber={1}
-        badgeVariant="rose"
-        title="Who would you like to connect with?"
-        subtitle="Check one, multiple, or all age categories you can offer services for."
-        rightBadge={
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                if (!ensureCanEdit()) return;
-                const allIds = AGE_CATEGORY_CARDS.map((c) => c.id);
-                setConnectWith(
-                  connectWith.length === allIds.length ? [] : allIds
-                );
-              }}
-              className="text-xs font-bold px-3 py-1.5 rounded-full border border-rose-200 bg-white text-[#E8436E] hover:bg-rose-50 transition-colors cursor-pointer"
-            >
-              {connectWith.length === AGE_CATEGORY_CARDS.length
-                ? "Clear all"
-                : "Select all"}
-            </button>
-            <span className="text-xs font-bold px-3.5 py-1.5 rounded-full bg-rose-50 text-[#E8436E] border border-rose-200/80">
-              {connectWith.length} / {AGE_CATEGORY_CARDS.length} selected
-            </span>
+      {isLoggedIn && isCareGiver && savedSearchNotice && (
+        <div className="bg-teal-50/90 border border-teal-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="text-xs sm:text-sm text-teal-950">
+            <p className="font-bold">Previous Care Receiver Search Saved</p>
+            <p className="text-teal-800">
+              Your last search had no matching Care Receivers, so we saved your preferences. Check again anytime for newly registered Care Receivers.
+            </p>
           </div>
-        }
-      >
-        <AgeCategoryCardsGrid
-          options={AGE_CATEGORY_CARDS}
-          selectedIds={connectWith}
-          multiSelect
-          onSelect={(id) => toggleItem(connectWith, setConnectWith, id)}
-          multiSelect
-        />
-      </DiscoveryStepCard>
-
-      {/* ══════════════════════════════════════════════════════════════
-          2. WHAT DO YOU ENJOY?
-          ══════════════════════════════════════════════════════════════ */}
-      <DiscoveryStepCard
-        stepNumber={2}
-        badgeVariant="rose"
-        title="What do you enjoy?"
-        subtitle="Open each category and tick as many activities as you can offer. Tap the picture to expand."
-        rightBadge={
-          <span className="text-xs font-bold px-3.5 py-1.5 rounded-full bg-rose-50 text-[#E8436E] border border-rose-200/80">
-            {selectedInterests.length} interests selected
-          </span>
-        }
-      >
-        {filteredInterestCategories.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-rose-200 bg-rose-50/40 p-6 text-center text-xs sm:text-sm text-slate-600">
-            Please select at least one age category in Step 1 to view and choose services.
-          </div>
-        ) : (
-          <SkillCategoryGrid
-            categories={filteredInterestCategories}
-            expandedCategory={expandedCategory}
-            onCategoryClick={handleCategoryPictureClick}
-            selectedItems={selectedInterests}
-            onToggleItem={(act) =>
-              toggleItem(selectedInterests, setSelectedInterests, act)
-            }
-            onSelectAll={selectAllInCategory}
-            onClearCategory={clearCategoryActivities}
-            customInputConfig={{
-              categoryId: "discovery-experiments",
-              triggerActivity: "Something else you would like to explore",
-              value: customOtherInterest,
-              onChange: (val) => handleTextChange(setCustomOtherInterest, val),
-              placeholder: "Tell us your other interests or talents...",
+          <button
+            type="button"
+            onClick={() => {
+              applyFormSnapshot(savedSearchNotice);
+              navigate("/matches", {
+                state: {
+                  mode: "find-opportunity",
+                  ...savedSearchNotice,
+                },
+              });
             }}
-          />
-        )}
-      </DiscoveryStepCard>
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition-colors cursor-pointer shrink-0"
+          >
+            <span>Check Saved Search</span>
+            <FaArrowRight className="text-[10px]" />
+          </button>
+        </div>
+      )}
 
       {/* ══════════════════════════════════════════════════════════════
-          3, 4 & 5. AVAILABILITY, ENGAGEMENT & DISCOVER OPPORTUNITIES
+          1 & 2. WHO WOULD YOU LIKE TO CONNECT WITH? & WHAT DO YOU ENJOY?
           ══════════════════════════════════════════════════════════════ */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <DiscoveryStepCard
-          stepNumber={3}
-          badgeVariant="teal"
-          title="Availability and preferences"
-          subtitle="How would you like to participate?"
-          className="lg:col-span-4 flex flex-col justify-between"
-        >
-          <div className="space-y-2.5">
-            {participationModes.map((mode) => {
-              const isSelected = participationMode === mode;
-              return (
-                <button
-                  key={mode}
-                  type="button"
-                  onClick={() => handleSingleSelect(setParticipationMode, mode)}
-                  className={`w-full text-left p-3.5 rounded-2xl border transition-all duration-200 cursor-pointer flex items-center justify-between text-xs sm:text-sm ${isSelected
-                    ? "bg-[#edf7f6] border-teal-400 text-teal-950 font-bold ring-2 ring-teal-200/80"
-                    : "bg-slate-50/80 border-slate-200/80 text-slate-700 hover:bg-slate-100/80"
-                    }`}
+      <div id="opportunity-form-start" className="space-y-8 sm:space-y-10">
+        <AgeServiceSelector
+        value={selectionsByAge}
+        onChange={setSelectionsByAge}
+        canEdit={ensureCanEdit}
+        otherText={customOtherInterest}
+        onOtherTextChange={(v) => handleTextChange(setCustomOtherInterest, v)}
+      />
+      </div>
+      {/* ══════════════════════════════════════════════════════════════
+          3. AVAILABILITY AND PREFERENCES
+          ══════════════════════════════════════════════════════════════ */}
+                    < DiscoveryStepCard
+        stepNumber={3}
+                  badgeVariant="teal"
+                  title="Availability and preferences"
+                  subtitle="Choose how you would like to participate and connect."
+                  rightBadge={
+                    <span className="text-xs font-bold px-3.5 py-1.5 rounded-full bg-[#edf7f6] text-teal-800 border border-teal-200/80">
+                      Mode: {participationMode}
+                    </span>
+                  }
                 >
-                  <span>{mode}</span>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+                    {participationModes.map((mode) => {
+                      const isSelected = participationMode === mode;
+                      const meta =
+                        mode === "In person"
+                          ? {
+                            icon: <FaMapMarkerAlt className="text-base" />,
+                            desc: "Meet nearby families and community members face-to-face.",
+                          }
+                          : mode === "Online"
+                            ? {
+                              icon: <FaLaptop className="text-base" />,
+                              desc: "Connect virtually from anywhere via video sessions.",
+                            }
+                            : {
+                              icon: <FaGlobe className="text-base" />,
+                              desc: "Open to both local in-person and online sessions.",
+                            };
+
+                      return (
+              <button
+                key={mode}
+                type="button"
+                onClick={() => handleSingleSelect(setParticipationMode, mode)}
+                className={`w-full text-left p-4 rounded-2xl border-2 transition-all duration-200 cursor-pointer flex items-start justify-between gap-3 ${
+                  isSelected
+                    ? "bg-[#edf7f6] border-teal-500 text-teal-950 ring-2 ring-teal-200/80 shadow-xs"
+                    : "bg-slate-50/80 border-slate-200/80 text-slate-700 hover:bg-white hover:border-teal-300"
+                }`}
+              >
+                <div className="flex items-start gap-3 min-w-0">
+                  <span
+                    className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                      isSelected
+                        ? "bg-teal-600 text-white"
+                        : "bg-teal-50 text-teal-700 border border-teal-100"
+                    }`}
+                  >
+                    {meta.icon}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-[#112540] leading-snug">
+                      {mode}
+                    </p>
+                    <p className="text-xs text-slate-600 leading-snug mt-0.5">
+                      {meta.desc}
+                    </p>
+                  </div>
+                </div>
                   {isSelected && (
-                    <span className="w-5 h-5 rounded-full bg-teal-600 text-white flex items-center justify-center text-[10px] shrink-0">
+                    <span className="w-5 h-5 rounded-full bg-teal-600 text-white flex items-center justify-center text-[10px] shrink-0 mt-0.5">
                       <FaCheck />
                     </span>
                   )}
@@ -931,124 +938,127 @@ function FindJob() {
             })}
           </div>
 
-          <div className="p-3.5 rounded-2xl bg-[#edf7f6] border border-teal-100 text-[11px] text-teal-900 leading-snug">
-            📍 Choose online to connect from anywhere, in person to meet nearby families, or both for maximum flexibility.
-          </div>
-        </DiscoveryStepCard>
+        <div className="p-3.5 rounded-2xl bg-[#edf7f6] border border-teal-100 text-xs text-teal-900 leading-snug">
+          📍 Choose online to connect from anywhere, in person to meet nearby families, or both for maximum flexibility.
+        </div>
+      </DiscoveryStepCard>
 
+      {/* ══════════════════════════════════════════════════════════════
+          4 & 5. ENGAGEMENT & DISCOVER OPPORTUNITIES
+          ══════════════════════════════════════════════════════════════ */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <DiscoveryStepCard
           stepNumber={4}
           badgeVariant="rose"
           title="Engagement"
           subtitle="Schedule, hours & payment preference"
-          className="lg:col-span-4"
+          className="lg:col-span-7"
         >
-          <div className="space-y-4">
-            {/* Engagement Type */}
-            <div className="space-y-1.5">
-              <label className="text-[11px] font-bold text-slate-500 uppercase tracking-[0.15em] flex items-center gap-1.5">
-                <FaCalendarAlt className="text-[#E8436E]" />
-                <span>Engagement Type</span>
-              </label>
-              <div className="flex flex-wrap gap-1.5">
-                {engagementFrequencies.map((freq) => {
-                  const isSelected = engagementType === freq;
-                  return (
-                    <button
-                      key={freq}
-                      type="button"
-                      onClick={() => handleSingleSelect(setEngagementType, freq)}
-                      className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border ${isSelected
-                        ? "bg-[#E8436E] text-white border-[#E8436E] shadow-sm shadow-rose-500/20"
-                        : "bg-slate-50/80 text-slate-700 border-slate-200/80 hover:bg-rose-50 hover:border-rose-200"
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              {/* Engagement Type */}
+                <div className="space-y-2 p-3.5 rounded-2xl bg-slate-50/70 border border-slate-100">
+                  <label className="text-[11px] font-bold text-slate-500 uppercase tracking-[0.15em] flex items-center gap-1.5">
+                    <FaCalendarAlt className="text-[#E8436E]" />
+                    <span>Engagement Type</span>
+                  </label>
+                  <div className="flex flex-wrap gap-1.5">
+                    {engagementFrequencies.map((freq) => {
+                      const isSelected = engagementType === freq;
+                      return (
+                        <button
+                          key={freq}
+                          type="button"
+                          onClick={() => handleSingleSelect(setEngagementType, freq)}
+                          className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border ${isSelected
+                            ? "bg-[#E8436E] text-white border-[#E8436E] shadow-sm shadow-rose-500/20"
+                        : "bg-white text-slate-700 border-slate-200/80 hover:bg-rose-50 hover:border-rose-200"
                         }`}
                     >
-                      {freq}
-                    </button>
+                    {freq}
+                  </button>
                   );
                 })}
+                </div>
               </div>
-            </div>
 
-            {/* Preferred Days */}
-            <div className="space-y-1.5">
-              <label className="text-[11px] font-bold text-slate-500 uppercase tracking-[0.15em] flex items-center gap-1.5">
-                <FaCalendarAlt className="text-teal-600" />
-                <span>Preferred days</span>
-              </label>
-              <div className="flex flex-wrap gap-1.5">
-                {preferredDaysOptions.map((day) => {
-                  const isSelected = preferredDays === day;
-                  return (
-                    <button
-                      key={day}
-                      type="button"
-                      onClick={() => handleSingleSelect(setPreferredDays, day)}
-                      className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border ${isSelected
-                        ? "bg-teal-600 text-white border-teal-600 shadow-sm shadow-teal-600/20"
-                        : "bg-slate-50/80 text-slate-700 border-slate-200/80 hover:bg-teal-50 hover:border-teal-200"
+              {/* Preferred Days */}
+                <div className="space-y-2 p-3.5 rounded-2xl bg-slate-50/70 border border-slate-100">
+                  <label className="text-[11px] font-bold text-slate-500 uppercase tracking-[0.15em] flex items-center gap-1.5">
+                    <FaCalendarAlt className="text-teal-600" />
+                    <span>Preferred days</span>
+                  </label>
+                  <div className="flex flex-wrap gap-1.5">
+                    {preferredDaysOptions.map((day) => {
+                      const isSelected = preferredDays === day;
+                      return (
+                        <button
+                          key={day}
+                          type="button"
+                          onClick={() => handleSingleSelect(setPreferredDays, day)}
+                          className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border ${isSelected
+                            ? "bg-teal-600 text-white border-teal-600 shadow-sm shadow-teal-600/20"
+                        : "bg-white text-slate-700 border-slate-200/80 hover:bg-teal-50 hover:border-teal-200"
                         }`}
                     >
-                      {day}
-                    </button>
+                    {day}
+                  </button>
                   );
                 })}
+                </div>
               </div>
-            </div>
 
-            {/* Time you can contribute */}
-            <div className="space-y-1.5">
-              <label className="text-[11px] font-bold text-slate-500 uppercase tracking-[0.15em] flex items-center gap-1.5">
-                <FaClock className="text-[#E8436E]" />
-                <span>Time you can contribute</span>
-              </label>
-              <div className="flex flex-wrap gap-1.5">
-                {timeContributionOptions.map((time) => {
-                  const isSelected = timeContribution === time;
-                  return (
-                    <button
-                      key={time}
-                      type="button"
-                      onClick={() => handleSingleSelect(setTimeContribution, time)}
-                      className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border ${isSelected
-                        ? "bg-[#112540] text-white border-[#112540] shadow-xs"
-                        : "bg-slate-50/80 text-slate-700 border-slate-200/80 hover:bg-slate-100"
+              {/* Time you can contribute */}
+                <div className="space-y-2 p-3.5 rounded-2xl bg-slate-50/70 border border-slate-100">
+                  <label className="text-[11px] font-bold text-slate-500 uppercase tracking-[0.15em] flex items-center gap-1.5">
+                    <FaClock className="text-[#E8436E]" />
+                    <span>Time you can contribute</span>
+                  </label>
+                  <div className="flex flex-wrap gap-1.5">
+                    {timeContributionOptions.map((time) => {
+                      const isSelected = timeContribution === time;
+                      return (
+                        <button
+                          key={time}
+                          type="button"
+                          onClick={() => handleSingleSelect(setTimeContribution, time)}
+                          className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border ${isSelected
+                            ? "bg-[#112540] text-white border-[#112540] shadow-xs"
+                        : "bg-white text-slate-700 border-slate-200/80 hover:bg-slate-100"
                         }`}
                     >
-                      {time}
-                    </button>
+                    {time}
+                  </button>
                   );
                 })}
+                </div>
               </div>
-            </div>
 
-            {/* Payment preference */}
-            <div className="space-y-1.5">
-              <label className="text-[11px] font-bold text-slate-500 uppercase tracking-[0.15em] flex items-center gap-1.5">
-                <FaRupeeSign className="text-teal-600" />
-                <span>Payment preference</span>
-              </label>
-              <div className="flex flex-wrap gap-1.5">
-                {paymentPreferences.map((pref) => {
-                  const isSelected = paymentPreference === pref;
-                  return (
-                    <button
-                      key={pref}
-                      type="button"
-                      onClick={() => handleSingleSelect(setPaymentPreference, pref)}
-                      className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border ${isSelected
-                        ? "bg-[#E8436E] text-white border-[#E8436E] shadow-sm shadow-rose-500/20"
-                        : "bg-slate-50/80 text-slate-700 border-slate-200/80 hover:bg-rose-50 hover:border-rose-200"
-                        }`
-                      }
+              {/* Payment preference */}
+                <div className="space-y-2 p-3.5 rounded-2xl bg-slate-50/70 border border-slate-100">
+                  <label className="text-[11px] font-bold text-slate-500 uppercase tracking-[0.15em] flex items-center gap-1.5">
+                    <FaRupeeSign className="text-teal-600" />
+                    <span>Payment preference</span>
+                  </label>
+                  <div className="flex flex-wrap gap-1.5">
+                    {paymentPreferences.map((pref) => {
+                      const isSelected = paymentPreference === pref;
+                      return (
+                        <button
+                          key={pref}
+                          type="button"
+                          onClick={() => handleSingleSelect(setPaymentPreference, pref)}
+                          className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border ${isSelected
+                            ? "bg-[#E8436E] text-white border-[#E8436E] shadow-sm shadow-rose-500/20"
+                        : "bg-white text-slate-700 border-slate-200/80 hover:bg-rose-50 hover:border-rose-200"
+                        }`}
                     >
-                      {pref}
-                    </button>
+                    {pref}
+                  </button>
                   );
                 })}
+                </div>
               </div>
             </div>
-          </div>
         </DiscoveryStepCard>
 
         <DiscoveryStepCard
@@ -1056,7 +1066,7 @@ function FindJob() {
           badgeVariant="navy"
           title="Discover new opportunities"
           subtitle="Suggest activities beyond your selected skills."
-          className="lg:col-span-4"
+          className="lg:col-span-5"
         >
           <div className="space-y-2 max-h-[340px] overflow-y-auto pr-1">
             {discoveryGoals.map((goal) => {
@@ -1184,10 +1194,10 @@ function FindJob() {
         }
         description={
           !isLoggedIn
-            ? "Register or log in as a Care Giver to save your interests, availability, and service details."
+            ? "Register or log in as a Care Giver to save your interests, availability, and find matching Care Receivers."
             : isEditing
-              ? "Save all your selected services, availability, and experience. You can edit them anytime in the future."
-              : "Your saved service details are ready. Edit them anytime or discover matching opportunities."
+              ? "Save all your selected services, availability, and experience, or find matching Care Receivers right away."
+              : "Your saved service details are ready. Edit them anytime or discover matching Care Receivers."
         }
         ctaLabel={
           !isLoggedIn
@@ -1201,13 +1211,20 @@ function FindJob() {
                 : "Edit Service Details"
         }
         onCtaClick={handleSaveDetails}
+        secondaryCtaLabel={isLoggedIn && isCareGiver ? "Find Care Receivers" : undefined}
+        onSecondaryCtaClick={handleDiscoverMatches}
         selectedLabel="Selected interests"
         selectedItems={selectedInterests}
         emptyMessage="No specific interests chosen yet. Select from Step 2 above."
-        onRemoveItem={(act) =>
-          toggleItem(selectedInterests, setSelectedInterests, act)
-        }
+        onRemoveItem={(act) => {
+          if (!ensureCanEdit()) return;
+          setSelectionsByAge((prev) => Object.fromEntries(
+            Object.entries(prev).map(([age, list]) => [age, list.filter((a) => a !== act)])
+          ));
+        }}
       />
+
+      <GroupExploreBanner />
 
       {/* ══════════════════════════════════════════════════════════════
           SUBMISSION CONFIRMATION SUMMARY (IF SAVED)
@@ -1277,3 +1294,5 @@ function FindJob() {
 }
 
 export default FindJob;
+
+

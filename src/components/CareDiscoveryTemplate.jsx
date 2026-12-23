@@ -2,7 +2,7 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "./Navbar";
 import Footer from "./footer";
-import { FaArrowRight, FaCheck, FaSeedling, FaTimes } from "react-icons/fa";
+import { FaArrowRight, FaCheck, FaSeedling, FaTimes, FaUserFriends } from "react-icons/fa";
 import { FiChevronDown, FiChevronUp } from "react-icons/fi";
 import { IoSparkles } from "react-icons/io5";
 
@@ -26,69 +26,89 @@ export function DiscoveryHero({
   description,
   calloutCards,
 }) {
+  const hasCallouts = Array.isArray(calloutCards) && calloutCards.length > 0;
+
   return (
-    <section className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#fdf2ee] via-[#FAF7F5] to-[#edf7f6] border border-rose-100/90 p-6 sm:p-9 shadow-sm">
-      <div className="absolute -top-24 -right-24 w-72 h-72 bg-rose-200/30 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute -bottom-24 -left-24 w-72 h-72 bg-teal-200/25 rounded-full blur-3xl pointer-events-none" />
+    <section className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#fdf2ee] via-white to-[#edf7f6] border border-rose-200/70 shadow-sm">
+      {/* Top gradient accent bar */}
+      <div className="h-1.5 w-full bg-gradient-to-r from-[#E8436E] via-amber-400 to-teal-500" />
 
-      <div className="max-w-4xl space-y-3.5 relative z-10">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 border border-rose-200/80 text-[#E8436E] text-xs font-bold uppercase tracking-wider shadow-2xs">
-          <IoSparkles className="text-[#E8436E]" />
-          <span>{badgeText}</span>
-        </div>
+      <div className="relative p-6 sm:p-8 lg:p-10">
+        <div className="absolute -top-24 -right-24 w-72 h-72 bg-rose-200/25 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-24 -left-24 w-72 h-72 bg-teal-200/25 rounded-full blur-3xl pointer-events-none" />
 
-        {eyebrowNote && (
-          <p className="text-xs sm:text-sm font-semibold text-slate-500 uppercase tracking-wider">
-            {eyebrowNote}
-          </p>
-        )}
-
-        <h1 className="font-serif-display text-3xl sm:text-4xl lg:text-[2.65rem] font-bold text-[#112540] tracking-tight leading-[1.15]">
-          {title}
-        </h1>
-
-        {highlightSubtitle && (
-          <p className="text-base sm:text-lg font-semibold text-[#E8436E]">
-            {highlightSubtitle}
-          </p>
-        )}
-
-        <div className="text-sm sm:text-base text-slate-600 leading-relaxed font-medium max-w-2xl">
-          {description}
-        </div>
-
-        {calloutCards && calloutCards.length > 0 && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-3">
-            {calloutCards.map((card, idx) => (
-              <div
-                key={idx}
-                className={`flex items-start gap-3.5 p-4 rounded-2xl bg-white/95 border shadow-xs ${
-                  card.accent === "teal"
-                    ? "border-teal-100/90"
-                    : "border-rose-100/90"
-                }`}
-              >
-                <div
-                  className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 text-base border ${
-                    card.accent === "teal"
-                      ? "bg-teal-50 text-teal-600 border-teal-100"
-                      : "bg-rose-50 text-[#E8436E] border-rose-100"
-                  }`}
-                >
-                  {card.icon}
-                </div>
-                <div>
-                  <h4 className="text-xs sm:text-sm font-bold text-[#112540]">
-                    {card.title}
-                  </h4>
-                  <p className="text-xs text-slate-600 leading-snug mt-0.5">
-                    {card.description}
-                  </p>
-                </div>
+        <div
+          className={`relative z-10 ${
+            hasCallouts
+              ? "grid grid-cols-1 lg:grid-cols-12 lg:items-center gap-6 lg:gap-8"
+              : "max-w-3xl"
+          }`}
+        >
+          <div className={`${hasCallouts ? "lg:col-span-7" : ""} space-y-3.5`}>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-rose-200/80 text-[#E8436E] text-xs font-bold uppercase tracking-wider shadow-2xs">
+                <IoSparkles className="text-[#E8436E]" />
+                <span>{badgeText}</span>
               </div>
-            ))}
+
+              {eyebrowNote && (
+                <span className="text-[11px] sm:text-xs font-semibold text-slate-500 tracking-wide">
+                  {eyebrowNote}
+                </span>
+              )}
+            </div>
+
+            <h1 className="font-serif-display text-3xl sm:text-4xl lg:text-[2.65rem] font-bold text-[#112540] tracking-tight leading-[1.14]">
+              {title}
+            </h1>
+
+            {highlightSubtitle && (
+              <p className="text-base sm:text-lg font-semibold text-[#E8436E]">
+                {highlightSubtitle}
+              </p>
+            )}
+
+            <div className="text-sm sm:text-base text-slate-600 leading-relaxed font-medium max-w-2xl">
+              {description}
+            </div>
           </div>
-        )}
+
+          {hasCallouts && (
+            <div className="lg:col-span-5 space-y-3">
+              {calloutCards.map((card, idx) => {
+                const isTeal = card.accent === "teal";
+                return (
+                  <div
+                    key={idx}
+                    className={`flex items-start gap-3.5 p-4 rounded-2xl bg-white/95 backdrop-blur-xs border shadow-xs hover:shadow-md transition-all duration-200 ${
+                      isTeal
+                        ? "border-teal-200/80 hover:border-teal-300"
+                        : "border-rose-200/80 hover:border-rose-300"
+                    }`}
+                  >
+                    <div
+                      className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 text-base border shadow-2xs ${
+                        isTeal
+                          ? "bg-teal-50 text-teal-600 border-teal-100"
+                          : "bg-rose-50 text-[#E8436E] border-rose-100"
+                      }`}
+                    >
+                      {card.icon}
+                    </div>
+                    <div className="min-w-0">
+                      <h4 className="text-xs sm:text-sm font-bold text-[#112540]">
+                        {card.title}
+                      </h4>
+                      <p className="text-xs text-slate-600 leading-snug mt-0.5">
+                        {card.description}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
       </div>
     </section>
   );
@@ -116,9 +136,8 @@ export function DiscoveryStepCard({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
         <div className="flex items-center gap-3.5">
           <span
-            className={`w-9 h-9 rounded-2xl flex items-center justify-center text-sm font-bold shrink-0 ${
-              badgeVariantClasses[badgeVariant] || badgeVariantClasses.rose
-            }`}
+            className={`w-9 h-9 rounded-2xl flex items-center justify-center text-sm font-bold shrink-0 ${badgeVariantClasses[badgeVariant] || badgeVariantClasses.rose
+              }`}
           >
             {stepNumber}
           </span>
@@ -150,7 +169,7 @@ export function AgeCategoryCardsGrid({
     Array.isArray(selectedIds) ? selectedIds.includes(id) : selectedIds === id;
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div className={`grid grid-cols-1 ${options.length === 2 ? "md:grid-cols-2" : "md:grid-cols-3"} gap-4`}>
       {options.map((opt) => {
         const active = isSelected(opt.id);
         return (
@@ -160,9 +179,8 @@ export function AgeCategoryCardsGrid({
             role={multiSelect ? "checkbox" : undefined}
             aria-checked={multiSelect ? active : undefined}
             onClick={() => onSelect(opt.id)}
-            className={`group flex flex-col overflow-hidden rounded-2xl border-2 text-left transition-all duration-200 cursor-pointer bg-white ${
-              active ? opt.activeClass : opt.borderClass
-            } hover:-translate-y-0.5`}
+            className={`group flex flex-col overflow-hidden rounded-2xl border-2 text-left transition-all duration-200 cursor-pointer bg-white ${active ? opt.activeClass : opt.borderClass
+              } hover:-translate-y-0.5`}
           >
             <div className={`px-4 py-4 flex items-center justify-between gap-3 h-full ${opt.headerBg}`}>
               <div className="flex items-center gap-3 min-w-0">
@@ -180,11 +198,10 @@ export function AgeCategoryCardsGrid({
               </div>
               {multiSelect ? (
                 <span
-                  className={`w-5 h-5 rounded-md border-2 flex items-center justify-center text-[10px] shrink-0 transition-colors ${
-                    active
-                      ? `${opt.checkBg} border-transparent text-white shadow-xs`
-                      : "bg-white border-slate-300 text-transparent group-hover:border-slate-400"
-                  }`}
+                  className={`w-5 h-5 rounded-md border-2 flex items-center justify-center text-[10px] shrink-0 transition-colors ${active
+                    ? `${opt.checkBg} border-transparent text-white shadow-xs`
+                    : "bg-white border-slate-300 text-transparent group-hover:border-slate-400"
+                    }`}
                 >
                   <FaCheck />
                 </span>
@@ -224,11 +241,10 @@ export function SkillCategoryGrid({
         return (
           <div
             key={cat.id}
-            className={`flex flex-col rounded-2xl border transition-all duration-200 overflow-hidden ${
-              isExpanded
-                ? "border-rose-400 ring-2 ring-rose-200/80 shadow-md bg-rose-50/20"
-                : "border-slate-200/80 hover:border-rose-300 bg-white shadow-xs hover:shadow-sm"
-            }`}
+            className={`flex flex-col rounded-2xl border transition-all duration-200 overflow-hidden ${isExpanded
+              ? "border-rose-400 ring-2 ring-rose-200/80 shadow-md bg-rose-50/20"
+              : "border-slate-200/80 hover:border-rose-300 bg-white shadow-xs hover:shadow-sm"
+              }`}
           >
             <div
               onClick={() => onCategoryClick(cat.id)}
@@ -300,11 +316,10 @@ export function SkillCategoryGrid({
                     return (
                       <label
                         key={act}
-                        className={`flex items-start gap-2 p-2 rounded-xl text-xs transition-all cursor-pointer border ${
-                          isChecked
-                            ? "bg-white border-rose-300 font-medium text-[#112540] shadow-2xs"
-                            : "bg-white/70 border-transparent text-slate-600 hover:bg-white"
-                        }`}
+                        className={`flex items-start gap-2 p-2 rounded-xl text-xs transition-all cursor-pointer border ${isChecked
+                          ? "bg-white border-rose-300 font-medium text-[#112540] shadow-2xs"
+                          : "bg-white/70 border-transparent text-slate-600 hover:bg-white"
+                          }`}
                       >
                         <input
                           type="checkbox"
@@ -347,6 +362,10 @@ export function DiscoveryCtaBar({
   ctaLabel,
   ctaIcon,
   onCtaClick,
+  secondaryCtaLabel,
+  onSecondaryCtaClick,
+  ctaDisabled = false,
+  disabledHint,
   selectedLabel,
   selectedItems,
   emptyMessage,
@@ -369,15 +388,39 @@ export function DiscoveryCtaBar({
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={onCtaClick}
-          className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-gradient-to-r from-[#E8436E] to-rose-500 hover:from-[#d6335d] hover:to-rose-600 text-white font-bold text-sm sm:text-base transition-all shadow-lg shadow-rose-500/30 hover:shadow-xl cursor-pointer active:scale-95 shrink-0 group"
-        >
-          {ctaIcon}
-          <span>{ctaLabel}</span>
-          <FaArrowRight className="text-xs group-hover:translate-x-1 transition-transform" />
-        </button>
+        <div className="flex flex-col items-stretch sm:items-end gap-2 shrink-0">
+          <div className="flex flex-wrap items-center justify-end gap-2.5">
+            {secondaryCtaLabel && onSecondaryCtaClick && (
+              <button
+                type="button"
+                onClick={onSecondaryCtaClick}
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/25 font-bold text-sm sm:text-base transition-all cursor-pointer active:scale-95 shrink-0"
+              >
+                <span>{secondaryCtaLabel}</span>
+                <FaArrowRight className="text-xs" />
+              </button>
+            )}
+            <button
+              type="button"
+              disabled={ctaDisabled}
+              onClick={onCtaClick}
+              className={`inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full font-bold text-sm sm:text-base transition-all shrink-0 group ${
+                ctaDisabled
+                  ? "bg-white/15 text-slate-300 border border-white/15 cursor-not-allowed"
+                  : "bg-gradient-to-r from-[#E8436E] to-rose-500 hover:from-[#d6335d] hover:to-rose-600 text-white shadow-lg shadow-rose-500/30 hover:shadow-xl cursor-pointer active:scale-95"
+              }`}
+            >
+              {ctaIcon}
+              <span>{ctaLabel}</span>
+              <FaArrowRight className={`text-xs transition-transform ${ctaDisabled ? "" : "group-hover:translate-x-1"}`} />
+            </button>
+          </div>
+          {ctaDisabled && disabledHint && (
+            <p className="text-[11px] text-amber-200/90 text-center sm:text-right">
+              {disabledHint}
+            </p>
+          )}
+        </div>
       </div>
 
       <div className="pt-4 border-t border-white/10 flex flex-col sm:flex-row sm:items-center gap-2 text-xs relative z-10">
@@ -446,5 +489,40 @@ export function DiscoveryPhilosophyBanner({ badgeText, title, subtitle, children
 
       {children}
     </section>
+  );
+}
+
+export function GroupExploreBanner() {
+  const navigate = useNavigate();
+
+  return (
+    <button
+      type="button"
+      onClick={() => navigate("/for-everyone")}
+      className="relative overflow-hidden w-full text-left group flex flex-col sm:flex-row sm:items-center justify-between gap-5 p-6 sm:p-5 rounded-[28px] bg-gradient-to-r from-[#edf7f6] via-white to-[#fdf2ee] border border-teal-200/80 hover:border-[#E8436E]/50 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 cursor-pointer"
+    >
+      <div className="absolute -right-12 -top-12 w-40 h-40 bg-teal-200/25 rounded-full blur-2xl pointer-events-none" />
+      <div className="flex items-start sm:items-center gap-4 min-w-0 relative z-10">
+        <span className="w-12 h-12 rounded-2xl bg-teal-600 text-white flex items-center justify-center text-xl shrink-0 shadow-sm shadow-teal-600/20">
+          <FaUserFriends />
+        </span>
+        <div className="min-w-0">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-teal-50 border border-teal-200/80 text-teal-800 text-[10px] font-bold uppercase tracking-wider">
+            Community Groups · For Everyone
+          </span>
+          <h3 className="font-serif-display text-lg sm:text-xl font-bold text-[#112540] group-hover:text-[#E8436E] transition-colors">
+            Want to create or join a group?
+          </h3>
+          <p className="text-xs sm:text-sm text-slate-600 leading-snug">
+            Connect around shared hobbies and interests across all ages on our For Everyone page.
+          </p>
+        </div>
+      </div>
+
+      <span className="relative z-10 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#E8436E] group-hover:bg-[#d6335d] text-white text-xs sm:text-sm font-bold shrink-0 shadow-sm shadow-rose-500/25 transition-colors self-start sm:self-center">
+        <span>Go to For Everyone</span>
+        <FaArrowRight className="text-xs group-hover:translate-x-0.5 transition-transform" />
+      </span>
+    </button>
   );
 }

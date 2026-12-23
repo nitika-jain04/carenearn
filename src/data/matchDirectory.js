@@ -492,6 +492,7 @@ export function buildNurturerFromOpportunityForm(user, opportunityForm) {
     maskedAddress: maskAddress(address, city),
     fullPhone,
     fullAddress,
+    email: user.emailId || user.email || "",
     updatedAt: opportunityForm.updatedAt || new Date().toISOString(),
   };
 }
@@ -534,4 +535,134 @@ export function getAllNurturers() {
     // Ignore storage errors
   }
   return [...Array.from(savedMap.values()), ...mockNurturers];
+}
+
+// ─── Care Receivers Directory Persistence ────────────────────────────────────
+const RECEIVER_TARGET_MAP = {
+  Child: "Children",
+  Senior: "Seniors",
+  Children: "Children",
+  Seniors: "Seniors",
+  Family: "Families / mixed age groups",
+};
+
+export function buildCareReceiverFromSearch(user, careRequest) {
+  if (!user || !careRequest) return null;
+
+  const userKey = String(
+    user.id || user.phoneNumber || user.email || user.emailId || "member"
+  );
+  const targetGroup =
+    RECEIVER_TARGET_MAP[careRequest.supportFor] ||
+    careRequest.supportFor ||
+    "Children";
+
+  const mode = careRequest.connectionMode;
+  const connectionModes =
+    !mode || mode === "Either — online or in person"
+      ? ["In person", "Online"]
+      : [mode];
+
+  const city = user.city || "";
+  const address = user.address || careRequest.locality || "";
+  const pincode = user.pincode || "";
+  const locality = [address, city].filter(Boolean).join(", ") || "India";
+
+  return {
+    id: `saved-carereceiver-${userKey}`,
+    userKey,
+    isRegisteredMember: true,
+    name: user.name || "CareNearn Member",
+    title: `Care Receiver looking for ${targetGroup} support`,
+    rating: 5.0,
+    reviewsCount: 1,
+    picture: user.picture || "/default-profile.svg",
+    locality,
+    pincode,
+    distance: "Registered Member",
+    connectionModes,
+    targetGroups: [targetGroup],
+    engagementType: careRequest.frequency || "Flexible",
+    preferredDays: "Flexible",
+    timeContribution: "Flexible",
+    paymentType: "Open to both",
+    compensationNote: "Discuss on connect",
+    skills: careRequest.selectedActivities || [],
+    bio:
+      careRequest.customExplorationText?.trim() ||
+      `Looking for a Care Giver for ${targetGroup} (${careRequest.ageGroup || "All ages"}).`,
+    email: user.emailId || user.email || "",
+    maskedPhone: maskPhone(user.phoneNumber),
+    maskedAddress: maskAddress(address, city),
+    fullPhone: user.phoneNumber ? `+91 ${user.phoneNumber}` : "Not provided",
+    fullAddress:
+      [address, city, pincode].filter(Boolean).join(", ") || "Not provided",
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+export function saveCareReceiverToDirectory(user, careRequest) {
+  const entry = buildCareReceiverFromSearch(user, careRequest);
+  if (!entry) return;
+  try {
+    const existing = JSON.parse(
+      localStorage.getItem("savedCareReceivers") || "[]"
+    );
+    const filtered = existing.filter((item) => item.id !== entry.id);
+    localStorage.setItem(
+      "savedCareReceivers",
+      JSON.stringify([entry, ...filtered])
+    );
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function getAllCareReceivers() {
+  const savedMap = new Map();
+  try {
+    const saved = JSON.parse(
+      localStorage.getItem("savedCareReceivers") || "[]"
+    );
+    saved.forEach((entry) => {
+      if (entry?.id) savedMap.set(entry.id, entry);
+    });
+  } catch {
+    // Ignore storage errors
+  }
+  return [...Array.from(savedMap.values()), ...mockCareReceivers];
+}
+
+// ─── Saved Care Giver Search Preferences (when no relevant Care Receivers) ───
+function getCareGiverSearchKey(user) {
+  if (!user) return "guest";
+  return (
+    String(
+      user.id || user.phoneNumber || user.email || user.emailId || user.name || ""
+    ).trim() || "guest"
+  );
+}
+
+export function saveCareGiverSearchPreferences(user, searchData) {
+  try {
+    const key = `careGiverLastCareReceiverSearch_${getCareGiverSearchKey(user)}`;
+    const payload = {
+      ...searchData,
+      savedAt: new Date().toISOString(),
+    };
+    localStorage.setItem(key, JSON.stringify(payload));
+    return payload;
+  } catch {
+    return null;
+  }
+}
+
+export function loadCareGiverSearchPreferences(user) {
+  try {
+    const key = `careGiverLastCareReceiverSearch_${getCareGiverSearchKey(user)}`;
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
 }

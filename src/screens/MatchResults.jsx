@@ -1,14 +1,20 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { DiscoveryPageShell } from "../components/CareDiscoveryTemplate";
 import AuthPromptModal from "../components/AuthPromptModal";
-import { getAllNurturers, mockCareReceivers } from "../data/matchDirectory";
+import ConnectRequestModal from "../components/ConnectRequestModal";
+import {
+  getAllNurturers,
+  getAllCareReceivers,
+  saveCareGiverSearchPreferences,
+  loadCareGiverSearchPreferences,
+} from "../data/matchDirectory";
 import {
   FaArrowLeft,
   FaCheck,
   FaCheckCircle,
-  FaComments,
+  FaEnvelope,
   FaLock,
   FaMapMarkerAlt,
   FaPhone,
@@ -16,7 +22,7 @@ import {
   FaStar,
   FaTimes,
 } from "react-icons/fa";
-import { FiLock, FiSend } from "react-icons/fi";
+import { FiLock } from "react-icons/fi";
 import { IoSparkles } from "react-icons/io5";
 
 export default function MatchResults() {
@@ -29,34 +35,50 @@ export default function MatchResults() {
   const mode = state.mode === "find-opportunity" ? "find-opportunity" : "find-care";
   const isFindCare = mode === "find-care";
 
-  // Initial criteria passed from FindHelp or FindJob
+  const savedSearch = !isFindCare
+    ? (() => {
+        try {
+          const user = JSON.parse(localStorage.getItem("user") || "null");
+          return loadCareGiverSearchPreferences(user);
+        } catch {
+          return null;
+        }
+      })()
+    : null;
+
+  // Initial criteria passed from FindHelp or FindJob (falling back to saved Care Giver search)
   const [supportFor, setSupportFor] = useState(state.supportFor || "");
-  const [connectWith, setConnectWith] = useState(state.connectWith || []);
+  const [connectWith, setConnectWith] = useState(
+    state.connectWith || savedSearch?.connectWith || []
+  );
   const [selectedItems, setSelectedItems] = useState(
-    isFindCare ? state.selectedActivities || [] : state.selectedInterests || []
+    isFindCare
+      ? state.selectedActivities || []
+      : state.selectedInterests || savedSearch?.selectedInterests || []
   );
   const [connectionMode, setConnectionMode] = useState(
     isFindCare
       ? state.connectionMode || "Either — online or in person"
-      : state.participationMode === "Both" || !state.participationMode
-      ? "Either — online or in person"
-      : state.participationMode
+      : (state.participationMode || savedSearch?.participationMode) === "Both" ||
+          !(state.participationMode || savedSearch?.participationMode)
+        ? "Either — online or in person"
+        : state.participationMode || savedSearch?.participationMode
   );
-  const [locality, setLocality] = useState(state.locality || "");
+  const [locality, setLocality] = useState(
+    state.locality || savedSearch?.locality || ""
+  );
   const [paymentPreference, setPaymentPreference] = useState(
-    state.paymentPreference || "Open to both"
+    state.paymentPreference || savedSearch?.paymentPreference || "Open to both"
   );
 
-  // Interactive UI states (Chat & ₹20 Unlock)
+  // Interactive UI states (Match Request Email & ₹20 Unlock)
   const [unlockedIds, setUnlockedIds] = useState(new Set());
   const [unlockModalPerson, setUnlockModalPerson] = useState(null);
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
-  const [activeChatPerson, setActiveChatPerson] = useState(null);
-  const [chatInput, setChatInput] = useState("");
+  const [requestModalPerson, setRequestModalPerson] = useState(null);
   const [copiedId, setCopiedId] = useState(null);
-  const [chatMessages, setChatMessages] = useState({});
 
-  const directory = isFindCare ? getAllNurturers() : mockCareReceivers;
+  const directory = isFindCare ? getAllNurturers() : getAllCareReceivers();
 
   const filteredMatches = directory
     .filter((person) => {
@@ -119,54 +141,42 @@ export default function MatchResults() {
     }, 800);
   };
 
-  const handleOpenChat = (person) => {
+  // Save Care Giver search preferences when no relevant Care Receivers are found
+  useEffect(() => {
+    if (isFindCare || filteredMatches.length > 0) return;
+    try {
+      const user = JSON.parse(localStorage.getItem("user") || "null");
+      saveCareGiverSearchPreferences(user, {
+        ...state,
+        connectWith,
+        selectedInterests: selectedItems,
+        participationMode:
+          connectionMode === "Either — online or in person"
+            ? "Both"
+            : connectionMode,
+        paymentPreference,
+        locality,
+        hadNoResults: true,
+      });
+    } catch {
+      // Ignore storage errors
+    }
+  }, [
+    isFindCare,
+    filteredMatches.length,
+    connectWith,
+    selectedItems,
+    connectionMode,
+    paymentPreference,
+    locality,
+  ]);
+
+  const handleRequestMatch = (person) => {
     if (!isLoggedIn) {
       setShowAuthModal(true);
       return;
     }
-    setActiveChatPerson(person);
-    if (!chatMessages[person.id]) {
-      const greeting = isFindCare
-        ? `Namaste! I noticed you are looking for ${
-            supportFor || "care"
-          } support${
-            selectedItems.length > 0
-              ? ` in ${selectedItems.slice(0, 2).join(", ")}`
-              : ""
-          }. How can I help?`
-        : `Namaste! Thanks for reaching out about our ${person.title.toLowerCase()} request. Would love to discuss timings and activities!`;
-
-      setChatMessages((prev) => ({
-        ...prev,
-        [person.id]: [
-          {
-            sender: "person",
-            text: greeting,
-            time: new Date().toLocaleTimeString([], {
-              hour: "2-digit",
-              minute: "2-digit",
-            }),
-          },
-        ],
-      }));
-    }
-  };
-
-  const handleSendMessage = () => {
-    if (!chatInput.trim() || !activeChatPerson) return;
-    const now = new Date().toLocaleTimeString([], {
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-    const personId = activeChatPerson.id;
-    setChatMessages((prev) => ({
-      ...prev,
-      [personId]: [
-        ...(prev[personId] || []),
-        { sender: "user", text: chatInput.trim(), time: now },
-      ],
-    }));
-    setChatInput("");
+    setRequestModalPerson(person);
   };
 
   const copyToClipboard = (text, id) => {
@@ -300,11 +310,10 @@ export default function MatchResults() {
                 key={m}
                 type="button"
                 onClick={() => setConnectionMode(m)}
-                className={`px-3.5 py-1.5 rounded-full font-semibold transition-all cursor-pointer ${
-                  connectionMode === m
+                className={`px-3.5 py-1.5 rounded-full font-semibold transition-all cursor-pointer ${connectionMode === m
                     ? "bg-[#E8436E] text-white shadow-xs"
                     : "text-slate-600 hover:text-[#E8436E]"
-                }`}
+                  }`}
               >
                 {m.replace("Either — online or in person", "All Modes")}
               </button>
@@ -317,14 +326,14 @@ export default function MatchResults() {
           connectWith.length > 0 ||
           locality ||
           paymentPreference !== "Open to both") && (
-          <button
-            type="button"
-            onClick={handleResetFilters}
-            className="text-xs font-bold text-[#E8436E] hover:underline cursor-pointer self-start sm:self-center"
-          >
-            Reset all filters &amp; show all ({directory.length})
-          </button>
-        )}
+            <button
+              type="button"
+              onClick={handleResetFilters}
+              className="text-xs font-bold text-[#E8436E] hover:underline cursor-pointer self-start sm:self-center"
+            >
+              Reset all filters &amp; show all ({directory.length})
+            </button>
+          )}
       </div>
 
       {/* ── Results Grid ────────────────────────────────────────────────────── */}
@@ -339,6 +348,11 @@ export default function MatchResults() {
           <p className="text-xs text-slate-500 max-w-md mx-auto">
             Try resetting filters or broadening your selected activities, locality, or connection mode.
           </p>
+          {!isFindCare && (
+            <p className="text-xs font-semibold text-teal-700 bg-teal-50 border border-teal-200/80 rounded-xl px-4 py-2 max-w-md mx-auto">
+              Your search preferences have been saved in the system for the next time you look for relevant Care Receivers.
+            </p>
+          )}
           <button
             type="button"
             onClick={handleResetFilters}
@@ -442,11 +456,10 @@ export default function MatchResults() {
                       return (
                         <span
                           key={skill}
-                          className={`text-[11px] px-2.5 py-0.5 rounded-lg border font-medium ${
-                            isHighlighted
+                          className={`text-[11px] px-2.5 py-0.5 rounded-lg border font-medium ${isHighlighted
                               ? "bg-rose-100 text-[#E8436E] border-rose-300 font-bold"
                               : "bg-slate-50 text-slate-600 border-slate-200/80"
-                          }`}
+                            }`}
                         >
                           {skill}
                         </span>
@@ -524,11 +537,11 @@ export default function MatchResults() {
                 <div className="flex items-center gap-3 pt-1">
                   <button
                     type="button"
-                    onClick={() => handleOpenChat(person)}
+                    onClick={() => handleRequestMatch(person)}
                     className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-[#112540] hover:bg-[#1E3A5F] text-white text-xs sm:text-sm font-bold transition-all shadow-xs cursor-pointer active:scale-95"
                   >
-                    <FaComments />
-                    <span>Request to Connect</span>
+                    <FaEnvelope />
+                    <span>Request Match</span>
                   </button>
 
                   {!isUnlocked ? (
@@ -538,7 +551,7 @@ export default function MatchResults() {
                       className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-gradient-to-r from-[#E8436E] to-rose-500 hover:from-[#d6335d] hover:to-rose-600 text-white text-xs sm:text-sm font-bold transition-all shadow-sm shadow-rose-500/20 cursor-pointer active:scale-95 shrink-0"
                     >
                       <FaLock className="text-xs" />
-                      <span>Unlock details (₹20)</span>
+                      <span>Pay to talk (₹20)</span>
                     </button>
                   ) : (
                     <a
@@ -620,84 +633,21 @@ export default function MatchResults() {
         </div>
       )}
 
-      {/* ── Modal: Chat ─────────────────────────────────────────────────────── */}
-      {activeChatPerson && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fadeIn">
-          <div className="bg-white rounded-[28px] w-full max-w-lg h-[550px] shadow-2xl border border-rose-100 flex flex-col overflow-hidden relative">
-            <div className="bg-[#112540] text-white p-4 flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <img
-                  src={activeChatPerson.picture}
-                  alt={activeChatPerson.name}
-                  className="w-10 h-10 rounded-full object-cover border border-white/40"
-                />
-                <div>
-                  <h4 className="text-sm font-bold leading-tight">
-                    {activeChatPerson.name}
-                  </h4>
-                  <p className="text-[11px] text-emerald-400 flex items-center gap-1">
-                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                    <span>
-                      Online now • {isFindCare ? "Care Nurturer" : "Care Receiver"}
-                    </span>
-                  </p>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setActiveChatPerson(null)}
-                className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer"
-              >
-                <FaTimes className="text-xs" />
-              </button>
-            </div>
-
-            <div className="flex-1 p-4 overflow-y-auto bg-[#FAF7F5] space-y-3 text-xs">
-              {(chatMessages[activeChatPerson.id] || []).map((msg, idx) => (
-                <div
-                  key={idx}
-                  className={`flex ${msg.sender === "user" ? "justify-end" : "justify-start"}`}
-                >
-                  <div
-                    className={`max-w-[80%] p-3 rounded-2xl ${
-                      msg.sender === "user"
-                        ? "bg-gradient-to-r from-[#E8436E] to-rose-500 text-white rounded-tr-xs"
-                        : "bg-white text-slate-800 rounded-tl-xs border border-rose-100 shadow-2xs"
-                    }`}
-                  >
-                    <p className="leading-relaxed">{msg.text}</p>
-                    <span
-                      className={`text-[9px] block text-right mt-1 ${
-                        msg.sender === "user" ? "text-rose-100" : "text-slate-400"
-                      }`}
-                    >
-                      {msg.time}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <div className="p-3 bg-white border-t border-rose-100 flex items-center gap-2">
-              <input
-                type="text"
-                value={chatInput}
-                onChange={(e) => setChatInput(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && handleSendMessage()}
-                placeholder="Ask about availability, skills, timings..."
-                className="flex-1 px-4 py-2.5 text-xs rounded-full border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-400"
-              />
-              <button
-                type="button"
-                onClick={handleSendMessage}
-                className="w-10 h-10 rounded-full bg-gradient-to-r from-[#E8436E] to-rose-500 hover:from-[#d6335d] hover:to-rose-600 text-white flex items-center justify-center cursor-pointer transition-transform active:scale-95 shadow-sm shadow-rose-500/25"
-              >
-                <FiSend className="text-sm" />
-              </button>
-            </div>
-          </div>
-        </div>
+      {/* ── Modal: Match Request Email (Admin, Care Receiver & Care Giver) ─── */}
+      {requestModalPerson && (
+        <ConnectRequestModal
+          person={requestModalPerson}
+          isFindCare={isFindCare}
+          searchContext={{
+            selectedItems,
+            connectionMode,
+            locality,
+            supportFor,
+            ageGroup: state.ageGroup,
+            frequency: state.frequency,
+          }}
+          onClose={() => setRequestModalPerson(null)}
+        />
       )}
       <AuthPromptModal
         isOpen={showAuthModal}
