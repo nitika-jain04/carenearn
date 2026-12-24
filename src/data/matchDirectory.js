@@ -666,3 +666,86 @@ export function loadCareGiverSearchPreferences(user) {
     return null;
   }
 }
+
+// ─── Saved Care Receiver Search Preferences (when Find Care returns 0 results) ─
+export function saveCareReceiverSearchPreferences(user, searchData) {
+  try {
+    const key = `careReceiverLastCareGiverSearch_${getCareGiverSearchKey(user)}`;
+    const payload = {
+      ...searchData,
+      savedAt: new Date().toISOString(),
+    };
+    localStorage.setItem(key, JSON.stringify(payload));
+    return payload;
+  } catch {
+    return null;
+  }
+}
+
+export function loadCareReceiverSearchPreferences(user) {
+  try {
+    const key = `careReceiverLastCareGiverSearch_${getCareGiverSearchKey(user)}`;
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function findMatchesForSavedCareReceiverSearch(savedSearch) {
+  if (!savedSearch) return [];
+  const supportFor = savedSearch.supportFor || "";
+  const connectionMode =
+    savedSearch.connectionMode || "Either — online or in person";
+  const locality = (savedSearch.locality || "").trim().toLowerCase();
+  const selectedItems = savedSearch.selectedActivities || [];
+
+  return getAllNurturers().filter((person) => {
+    const matchesTarget =
+      !supportFor ||
+      person.targetGroups.includes(supportFor) ||
+      person.targetGroups.includes("Family");
+    const matchesMode =
+      connectionMode === "Either — online or in person" ||
+      person.connectionModes.includes(connectionMode);
+    const matchesLocality =
+      !locality ||
+      person.locality.toLowerCase().includes(locality) ||
+      (person.pincode && person.pincode.includes(locality));
+    const hasMatchingSkill =
+      selectedItems.length === 0 ||
+      person.skills.some((skill) => selectedItems.includes(skill));
+
+    return matchesTarget && matchesMode && matchesLocality && hasMatchingSkill;
+  });
+}
+
+export function findMatchesForSavedCareGiverSearch(savedSearch) {
+  if (!savedSearch) return [];
+  const connectWith = savedSearch.connectWith || [];
+  const mode = savedSearch.participationMode;
+  const connectionMode =
+    !mode || mode === "Both" ? "Either — online or in person" : mode;
+  const paymentPreference = savedSearch.paymentPreference || "Open to both";
+  const selectedItems = savedSearch.selectedInterests || [];
+
+  return getAllCareReceivers().filter((person) => {
+    const matchesTarget =
+      connectWith.length === 0 ||
+      person.targetGroups.some((grp) => connectWith.includes(grp));
+    const matchesMode =
+      connectionMode === "Either — online or in person" ||
+      person.connectionModes.includes(connectionMode);
+    const matchesPayment =
+      paymentPreference === "Open to both" ||
+      person.paymentType === "Open to both" ||
+      person.paymentType === paymentPreference;
+    const hasMatchingInterest =
+      selectedItems.length === 0 ||
+      person.skills.some((skill) => selectedItems.includes(skill));
+
+    return (
+      matchesTarget && matchesMode && matchesPayment && hasMatchingInterest
+    );
+  });
+}

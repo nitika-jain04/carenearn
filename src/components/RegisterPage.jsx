@@ -99,6 +99,8 @@ export default function RegisterPage() {
     email: "",
     mobileNumber: "",
     dob: "",
+    password: "",
+    confirmPassword: "",
     registeredOptions: ["Find Care", "Find Opportunity", "For Everyone"],
     address: "",
     city: "",
@@ -106,6 +108,9 @@ export default function RegisterPage() {
     qualification: "",
     profession: ""
   });
+
+  const [showRegPassword, setShowRegPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const [aadhaarFile, setAadhaarFile] = useState(null);
   const [agreedToTerms, setAgreedToTerms] = useState(false);
@@ -117,7 +122,6 @@ export default function RegisterPage() {
   const [loginCredential, setLoginCredential] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [loginUserType, setLoginUserType] = useState("Both");
   const [loginErrors, setLoginErrors] = useState({});
   const [isLoggingIn, setIsLoggingIn] = useState(false);
 
@@ -221,6 +225,18 @@ export default function RegisterPage() {
       errs.dob = "Date of birth is required";
     }
 
+    if (!formData.password) {
+      errs.password = "Password is required";
+    } else if (formData.password.length < 6) {
+      errs.password = "Password must be at least 6 characters";
+    }
+
+    if (!formData.confirmPassword) {
+      errs.confirmPassword = "Please confirm your password";
+    } else if (formData.confirmPassword !== formData.password) {
+      errs.confirmPassword = "Passwords do not match";
+    }
+
     if (!formData.registeredOptions || formData.registeredOptions.length === 0) {
       errs.userType = "Please select at least one registration option";
     }
@@ -321,6 +337,7 @@ export default function RegisterPage() {
         emailId: formData.email.trim(),
         phoneNumber: phone,
         dateOfBirth: formData.dob,
+        password: formData.password,
         userTypes: userTypesArray,
         selectedRole: selectedRoleName,
         address: formData.address.trim(),
@@ -414,6 +431,14 @@ export default function RegisterPage() {
         return;
       }
 
+      if (!isDemo && matchedUser?.password && matchedUser.password !== loginPassword) {
+        setLoginErrors({
+          password: "Incorrect password. Please try again."
+        });
+        setIsLoggingIn(false);
+        return;
+      }
+
       const activeUser = matchedUser || {
         name: "User",
         phoneNumber: loginCredential,
@@ -422,11 +447,11 @@ export default function RegisterPage() {
 
       const finalRole =
         matchedUser?.selectedRole ||
-        (loginUserType === "Both"
+        (matchedUser?.userTypes?.some((t) => (t?.roleName || t) === "Both")
           ? "Both"
-          : loginUserType === "Caregiver"
-            ? "Care Giver"
-            : "Care Receiver");
+          : matchedUser?.userTypes?.[0]?.roleName ||
+            matchedUser?.userTypes?.[0] ||
+            "Care Receiver");
 
       localStorage.setItem("user", JSON.stringify(activeUser));
       localStorage.setItem("selectedUserType", finalRole);
@@ -723,6 +748,77 @@ export default function RegisterPage() {
                         </div>
                         {errors.dob && (
                           <p className="text-[10px] text-rose-500 mt-1">{errors.dob}</p>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Password * | Confirm Password * */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-xs font-bold text-slate-800 mb-1">
+                          Password <span className="text-[#E8436E]">*</span>
+                        </label>
+                        <div className="relative">
+                          <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                            <FiLock className="text-sm" />
+                          </div>
+                          <input
+                            type={showRegPassword ? "text" : "password"}
+                            name="password"
+                            value={formData.password}
+                            onChange={handleInputChange}
+                            placeholder="Min. 6 characters"
+                            className={`w-full pl-9 pr-9 py-2 sm:py-2.5 rounded-xl border text-xs sm:text-sm bg-white focus:outline-none transition ${
+                              errors.password
+                                ? "border-rose-400 bg-rose-50/20 ring-1 ring-rose-200"
+                                : "border-slate-200 focus:border-rose-400 focus:ring-1 focus:ring-rose-200"
+                            }`}
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowRegPassword((p) => !p)}
+                            className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer"
+                            aria-label="Toggle password visibility"
+                          >
+                            {showRegPassword ? <FiEyeOff className="text-sm" /> : <FiEye className="text-sm" />}
+                          </button>
+                        </div>
+                        {errors.password && (
+                          <p className="text-[10px] text-rose-500 mt-1">{errors.password}</p>
+                        )}
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-slate-800 mb-1">
+                          Confirm Password <span className="text-[#E8436E]">*</span>
+                        </label>
+                        <div className="relative">
+                          <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                            <FiLock className="text-sm" />
+                          </div>
+                          <input
+                            type={showConfirmPassword ? "text" : "password"}
+                            name="confirmPassword"
+                            value={formData.confirmPassword}
+                            onChange={handleInputChange}
+                            placeholder="Re-enter password"
+                            className={`w-full pl-9 pr-9 py-2 sm:py-2.5 rounded-xl border text-xs sm:text-sm bg-white focus:outline-none transition ${
+                              errors.confirmPassword
+                                ? "border-rose-400 bg-rose-50/20 ring-1 ring-rose-200"
+                                : "border-slate-200 focus:border-rose-400 focus:ring-1 focus:ring-rose-200"
+                            }`}
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowConfirmPassword((p) => !p)}
+                            className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer"
+                            aria-label="Toggle confirm password visibility"
+                          >
+                            {showConfirmPassword ? <FiEyeOff className="text-sm" /> : <FiEye className="text-sm" />}
+                          </button>
+                        </div>
+                        {errors.confirmPassword && (
+                          <p className="text-[10px] text-rose-500 mt-1">{errors.confirmPassword}</p>
                         )}
                       </div>
                     </div>
@@ -1161,29 +1257,6 @@ export default function RegisterPage() {
                         {loginErrors.password && (
                           <p className="text-[10px] text-rose-500 mt-1">{loginErrors.password}</p>
                         )}
-                      </div>
-
-                      {/* Role / User Type for this Session */}
-                      <div>
-                        <label className="block text-xs font-bold text-slate-800 mb-1">
-                          Login Role
-                        </label>
-                        <div className="grid grid-cols-3 gap-2.5">
-                          {["Both", "Caregiver", "User"].map((type) => (
-                            <button
-                              key={type}
-                              type="button"
-                              onClick={() => setLoginUserType(type)}
-                              className={`py-2 px-3 rounded-2xl border text-xs font-bold transition cursor-pointer ${
-                                loginUserType === type
-                                  ? "border-rose-300 bg-[#FFF5F7] text-[#E8436E]"
-                                  : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
-                              }`}
-                            >
-                              {type}
-                            </button>
-                          ))}
-                        </div>
                       </div>
 
                       {/* Submit Sign In Button */}

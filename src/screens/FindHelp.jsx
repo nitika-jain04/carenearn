@@ -2,7 +2,12 @@ import React, { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import AuthPromptModal from "../components/AuthPromptModal";
-import { getAllNurturers } from "../data/matchDirectory";
+import {
+  getAllNurturers,
+  saveCareReceiverToDirectory,
+  loadCareReceiverSearchPreferences,
+  findMatchesForSavedCareReceiverSearch,
+} from "../data/matchDirectory";
 import {
   DiscoveryPageShell,
   DiscoveryHero,
@@ -518,6 +523,42 @@ export default function FindHelp() {
   const [doTogether, setDoTogether] = useState(false);
   const [locality, setLocality] = useState("");
   const [activeCategoryFilter, setActiveCategoryFilter] = useState("All");
+  const [savedSearchNotice, setSavedSearchNotice] = useState(null);
+
+  useEffect(() => {
+    try {
+      const user = isLoggedIn
+        ? JSON.parse(localStorage.getItem("user") || "null")
+        : null;
+      const lastSearch = loadCareReceiverSearchPreferences(user);
+      setSavedSearchNotice(lastSearch?.hadNoResults ? lastSearch : null);
+    } catch {
+      setSavedSearchNotice(null);
+    }
+  }, [isLoggedIn]);
+
+  const applySavedCareSearch = (saved) => {
+    if (!saved) return;
+    const resolvedId =
+      saved.supportForId ||
+      AGE_CATEGORY_CARDS.find(
+        (c) => c.matchGroup === saved.supportFor || c.id === saved.supportFor
+      )?.id ||
+      "";
+    setSupportFor(resolvedId);
+    const card = AGE_CATEGORY_CARDS.find((c) => c.id === resolvedId);
+    setAgeGroup(saved.ageGroup || card?.subtitle || "");
+    if (Array.isArray(saved.selectedActivities)) {
+      setSelectedActivities(saved.selectedActivities);
+    }
+    if (typeof saved.customExplorationText === "string") {
+      setCustomExplorationText(saved.customExplorationText);
+    }
+    if (saved.connectionMode) setConnectionMode(saved.connectionMode);
+    if (saved.frequency) setFrequency(saved.frequency);
+    if (typeof saved.doTogether === "boolean") setDoTogether(saved.doTogether);
+    if (typeof saved.locality === "string") setLocality(saved.locality);
+  };
 
   // ─── Interactive UI States ─────────────────────────────────────────────────
   const [unlockedNurturers, setUnlockedNurturers] = useState(new Set());
@@ -613,8 +654,10 @@ export default function FindHelp() {
       state: {
         mode: "find-care",
         supportFor: selectedCard?.matchGroup || supportFor,
+        supportForId: supportFor,
         ageGroup,
         selectedActivities,
+        customExplorationText,
         connectionMode,
         frequency,
         doTogether,
@@ -756,6 +799,74 @@ export default function FindHelp() {
           },
         ]}
       />
+
+              {savedSearchNotice && (() => {
+                const autoMatches = findMatchesForSavedCareReceiverSearch(savedSearchNotice);
+                const hasNewMatches = autoMatches.length > 0;
+                return (
+          <div
+            className={`rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border ${
+              hasNewMatches
+                ? "bg-emerald-50/95 border-emerald-300"
+                : "bg-teal-50/90 border-teal-200"
+            }`}
+          >
+            <div
+              className={`text-xs sm:text-sm ${
+                hasNewMatches ? "text-emerald-950" : "text-teal-950"
+              }`}
+            >
+              <p className="font-bold">
+                {hasNewMatches
+                  ? `${autoMatches.length} New Care Nurturer Match${
+                      autoMatches.length === 1 ? "" : "es"
+                    } Found for Your Saved Search!`
+                  : "Previous Care Search Saved"}
+              </p>
+              <p className={hasNewMatches ? "text-emerald-800" : "text-teal-800"}>
+                {hasNewMatches
+                  ? "A Care Nurturer matching your previously saved filters is now available. View matches to send a request."
+                  : "Your last search returned 0 results, so we saved your filters. Load them into the form or check again for new Care Nurturers."}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => applySavedCareSearch(savedSearchNotice)}
+                className="px-4 py-2 rounded-full border border-teal-300 bg-white text-teal-900 hover:bg-teal-100/60 text-xs font-bold transition-colors cursor-pointer"
+              >
+                Load Saved Filters
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  applySavedCareSearch(savedSearchNotice);
+                  navigate("/matches", {
+                    state: {
+                      mode: "find-care",
+                      ...savedSearchNotice,
+                    },
+                  });
+                }}
+                className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-white text-xs font-bold transition-colors cursor-pointer ${
+                  hasNewMatches
+                    ? "bg-emerald-600 hover:bg-emerald-700"
+                    : "bg-teal-600 hover:bg-teal-700"
+                }`}
+              >
+                <span>
+                  {hasNewMatches
+                    ? `View ${autoMatches.length} Match${
+                        autoMatches.length === 1 ? "" : "es"
+                      }`
+                    : "Check Saved Search"}
+                </span>
+                <FaArrowRight className="text-[10px]" />
+              </button>
+            </div>
+          </div>
+      );
+      })()}
 
       {/* ══════════════════════════════════════════════════════════════
           STEP 1: WHO IS THIS SUPPORT FOR?
