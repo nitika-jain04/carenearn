@@ -18,11 +18,11 @@ const serviceLinks = [
 ];
 
 const socialLinks = [
-  { icon: FaLinkedinIn, label: "LinkedIn", href: "#" },
-  { icon: RiInstagramFill, label: "Instagram", href: "#" },
-  { icon: FaTwitter, label: "Twitter", href: "#" },
-  { icon: FaFacebook, label: "Facebook", href: "#" },
-  { icon: FaYoutube, label: "YouTube", href: "#" },
+  // { icon: FaLinkedinIn, label: "LinkedIn", href: "#" },
+  { icon: RiInstagramFill, label: "Instagram", href: "https://www.instagram.com/carenearn/" },
+  // { icon: FaTwitter, label: "Twitter", href: "#" },
+  { icon: FaFacebook, label: "Facebook", href: "https://www.facebook.com/carenearn/" },
+  // { icon: FaYoutube, label: "YouTube", href: "#" },
 ];
 
 const Footer = () => {
@@ -53,16 +53,21 @@ const Footer = () => {
 
             {/* Social Icons */}
             <div className="flex items-center gap-2.5 pt-1">
-              {socialLinks.map(({ icon: Icon, label, href }) => (
-                <a
-                  key={label}
-                  href={href}
-                  aria-label={label}
-                  className="w-9 h-9 rounded-full bg-white border border-rose-100 text-slate-600 flex items-center justify-center shadow-2xs hover:bg-rose-500 hover:text-white hover:border-rose-500 hover:-translate-y-0.5 transition-all duration-200"
-                >
-                  <Icon className="w-4 h-4" />
-                </a>
-              ))}
+              {socialLinks.map(({ icon: Icon, label, href }) => {
+                const isExternal = href.startsWith("http");
+                return (
+                  <a
+                    key={label}
+                    href={href}
+                    target={isExternal ? "_blank" : undefined}
+                    rel={isExternal ? "noopener noreferrer" : undefined}
+                    aria-label={label}
+                    className="w-9 h-9 rounded-full bg-white border border-rose-100 text-slate-600 flex items-center justify-center shadow-2xs hover:bg-rose-500 hover:text-white hover:border-rose-500 hover:-translate-y-0.5 transition-all duration-200"
+                  >
+                    <Icon className="w-4 h-4" />
+                  </a>
+                );
+              })}
             </div>
           </div>
 

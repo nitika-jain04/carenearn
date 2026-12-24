@@ -7,6 +7,7 @@ import {
   saveCareGiverToDirectory,
   saveCareGiverSearchPreferences,
   loadCareGiverSearchPreferences,
+  findMatchesForSavedCareGiverSearch,
 } from "../data/matchDirectory";
 import {
   DiscoveryPageShell,
@@ -826,32 +827,64 @@ function FindJob() {
         </div>
       )}
 
-      {isLoggedIn && isCareGiver && savedSearchNotice && (
-        <div className="bg-teal-50/90 border border-teal-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="text-xs sm:text-sm text-teal-950">
-            <p className="font-bold">Previous Care Receiver Search Saved</p>
-            <p className="text-teal-800">
-              Your last search had no matching Care Receivers, so we saved your preferences. Check again anytime for newly registered Care Receivers.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              applyFormSnapshot(savedSearchNotice);
-              navigate("/matches", {
-                state: {
-                  mode: "find-opportunity",
-                  ...savedSearchNotice,
-                },
-              });
-            }}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition-colors cursor-pointer shrink-0"
+      {isLoggedIn && isCareGiver && savedSearchNotice && (() => {
+        const autoMatches = findMatchesForSavedCareGiverSearch(savedSearchNotice);
+        const hasNewMatches = autoMatches.length > 0;
+        return (
+          <div
+            className={`rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border ${
+              hasNewMatches
+                ? "bg-emerald-50/95 border-emerald-300"
+                : "bg-teal-50/90 border-teal-200"
+            }`}
           >
-            <span>Check Saved Search</span>
-            <FaArrowRight className="text-[10px]" />
-          </button>
-        </div>
-      )}
+            <div
+              className={`text-xs sm:text-sm ${
+                hasNewMatches ? "text-emerald-950" : "text-teal-950"
+              }`}
+            >
+              <p className="font-bold">
+                {hasNewMatches
+                  ? `${autoMatches.length} New Care Receiver Match${
+                      autoMatches.length === 1 ? "" : "es"
+                    } Found for Your Saved Search!`
+                  : "Previous Care Receiver Search Saved"}
+              </p>
+              <p className={hasNewMatches ? "text-emerald-800" : "text-teal-800"}>
+                {hasNewMatches
+                  ? "A Care Receiver matching your previously saved search preferences is now available."
+                  : "Your last search had no matching Care Receivers, so we saved your preferences. Check again anytime for newly registered Care Receivers."}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                applyFormSnapshot(savedSearchNotice);
+                navigate("/matches", {
+                  state: {
+                    mode: "find-opportunity",
+                    ...savedSearchNotice,
+                  },
+                });
+              }}
+              className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-white text-xs font-bold transition-colors cursor-pointer shrink-0 ${
+                hasNewMatches
+                  ? "bg-emerald-600 hover:bg-emerald-700"
+                  : "bg-teal-600 hover:bg-teal-700"
+              }`}
+            >
+              <span>
+                {hasNewMatches
+                  ? `View ${autoMatches.length} Match${
+                      autoMatches.length === 1 ? "" : "es"
+                    }`
+                  : "Check Saved Search"}
+              </span>
+              <FaArrowRight className="text-[10px]" />
+            </button>
+          </div>
+        );
+      })()}
 
       {/* ══════════════════════════════════════════════════════════════
           1 & 2. WHO WOULD YOU LIKE TO CONNECT WITH? & WHAT DO YOU ENJOY?

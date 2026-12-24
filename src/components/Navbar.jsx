@@ -30,6 +30,7 @@ const Navbar = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const isLoggedIn = useSelector((state) => state.login.login);
+  const reduxProfile = useSelector((state) => state.user.profile);
   const [menuOpen, setMenuOpen] = useState(false);
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
   const [showUserTypesDropdown, setShowUserTypesDropdown] = useState(false);
@@ -91,37 +92,45 @@ const Navbar = () => {
   }, [menuOpen]);
 
   useEffect(() => {
-    if (isLoggedIn) {
-      const selectedUserType = localStorage.getItem("selectedUserType");
-      setUserType(selectedUserType);
+    const syncRolesFromStorage = () => {
+      if (isLoggedIn) {
+        const selectedUserType = localStorage.getItem("selectedUserType");
+        setUserType(selectedUserType);
 
-      const raw = localStorage.getItem("user");
-      if (raw) {
-        try {
-          const parsedUser = JSON.parse(raw);
-          setUserData(parsedUser);
-          setIsAdmin(parsedUser.role === "ADMIN");
+        const raw = localStorage.getItem("user");
+        if (raw) {
+          try {
+            const parsedUser = JSON.parse(raw);
+            setUserData(parsedUser);
+            setIsAdmin(parsedUser.role === "ADMIN");
 
-          if (parsedUser.userTypes) {
-            const normalizedTypes = normalizeUserTypes(parsedUser.userTypes);
-            setUserTypes(normalizedTypes);
-            if (!selectedUserType && normalizedTypes.length > 0) {
-              const defaultType = normalizedTypes[0];
-              localStorage.setItem("selectedUserType", defaultType);
-              setUserType(defaultType);
+            if (parsedUser.userTypes) {
+              const normalizedTypes = normalizeUserTypes(parsedUser.userTypes);
+              setUserTypes(normalizedTypes);
+              if (!selectedUserType && normalizedTypes.length > 0) {
+                const defaultType = normalizedTypes[0];
+                localStorage.setItem("selectedUserType", defaultType);
+                setUserType(defaultType);
+              }
             }
+          } catch (e) {
+            console.error("Error parsing user data:", e);
           }
-        } catch (e) {
-          console.error("Error parsing user data:", e);
         }
+      } else {
+        setUserType(null);
+        setUserTypes([]);
+        setUserData(null);
+        setIsAdmin(false);
       }
-    } else {
-      setUserType(null);
-      setUserTypes([]);
-      setUserData(null);
-      setIsAdmin(false);
-    }
-  }, [isLoggedIn]);
+    };
+
+    syncRolesFromStorage();
+    window.addEventListener("user-roles-updated", syncRolesFromStorage);
+    return () => {
+      window.removeEventListener("user-roles-updated", syncRolesFromStorage);
+    };
+  }, [isLoggedIn, reduxProfile]);
 
   const toggleMenu = () => setMenuOpen(!menuOpen);
   const closeMenu = () => {
@@ -296,42 +305,54 @@ const Navbar = () => {
                 <div className="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl py-2 z-50 border border-gray-100 animate-fade-in">
                   {!isAdmin && (
                     <>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setShowUserTypesDropdown(!showUserTypesDropdown)
-                        }
-                        className="flex justify-between items-center w-full px-4 py-2.5 text-xs font-bold text-gray-700 hover:bg-rose-50 hover:text-rose-600 transition"
-                      >
-                        <span className="flex items-center gap-2">
-                          <FiRepeat className="text-rose-500" />
-                          Switch Role
-                        </span>
-                        <FaChevronDown
-                          size={10}
-                          className={`transition-transform ${showUserTypesDropdown
-                            ? "transform rotate-180 text-rose-500"
-                            : ""
-                            }`}
-                        />
-                      </button>
-
-                      {showUserTypesDropdown && (
-                        <div className="bg-slate-50/80 my-1 py-1 border-y border-gray-100">
-                          {userTypes.map((type) => (
-                            <button
-                              type="button"
-                              key={type}
-                              onClick={() => handleProfileTypeChange(type)}
-                              className={`flex items-center justify-between w-full text-left px-5 py-2 text-xs font-semibold ${userType === type
-                                ? "text-rose-600 bg-rose-100/60"
-                                : "text-gray-600 hover:bg-rose-50 hover:text-rose-600"
+                      {userTypes.length > 1 ? (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setShowUserTypesDropdown(!showUserTypesDropdown)
+                            }
+                            className="flex justify-between items-center w-full px-4 py-2.5 text-xs font-bold text-gray-700 hover:bg-rose-50 hover:text-rose-600 transition cursor-pointer"
+                          >
+                            <span className="flex items-center gap-2">
+                              <FiRepeat className="text-rose-500" />
+                              Switch Role
+                            </span>
+                            <FaChevronDown
+                              size={10}
+                              className={`transition-transform ${showUserTypesDropdown
+                                ? "transform rotate-180 text-rose-500"
+                                : ""
                                 }`}
-                            >
-                              <span>{type}</span>
-                              {userType === type && <FaCheck className="text-rose-600 text-[10px]" />}
-                            </button>
-                          ))}
+                            />
+                          </button>
+
+                          {showUserTypesDropdown && (
+                            <div className="bg-slate-50/80 my-1 py-1 border-y border-gray-100">
+                              {userTypes.map((type) => (
+                                <button
+                                  type="button"
+                                  key={type}
+                                  onClick={() => handleProfileTypeChange(type)}
+                                  className={`flex items-center justify-between w-full text-left px-5 py-2 text-xs font-semibold cursor-pointer ${userType === type
+                                    ? "text-rose-600 bg-rose-100/60"
+                                    : "text-gray-600 hover:bg-rose-50 hover:text-rose-600"
+                                    }`}
+                                >
+                                  <span>{type}</span>
+                                  {userType === type && <FaCheck className="text-rose-600 text-[10px]" />}
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                        </>
+                      ) : (
+                        <div className="flex items-center justify-between px-4 py-2.5 text-xs font-bold text-rose-600 bg-rose-50/60">
+                          <span className="flex items-center gap-2">
+                            <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                            <span>{userType || userTypes[0] || "Member"}</span>
+                          </span>
+                          <FaCheck className="text-rose-600 text-[10px]" />
                         </div>
                       )}
 

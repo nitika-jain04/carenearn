@@ -185,14 +185,30 @@ export default function ConnectRequestModal({
       recipients: uniqueRecipients,
     };
 
-    // Persist locally for reference
+    // Persist locally for 2-way Bookings & Requests flow
     try {
+      const currentUser = getStoredUser();
+      const initiatorKey = String(
+        currentUser?.id ||
+          currentUser?.phoneNumber ||
+          currentUser?.email ||
+          currentUser?.emailId ||
+          bookerEmail.trim() ||
+          bookerPhone.trim()
+      );
       const existing = JSON.parse(
         localStorage.getItem("carenearn_connect_requests") || "[]"
       );
       existing.unshift({
         referenceId,
         status: "pending",
+        initiatorRole: isFindCare ? "Care Receiver" : "Care Giver",
+        initiatorKey,
+        connectionMode:
+          searchContext.connectionMode ||
+          person.connectionModes?.join(" / ") ||
+          "Flexible",
+        frequency: searchContext.frequency || "Scheduled session",
         createdAt: new Date().toISOString(),
         serviceDate,
         serviceTime,
@@ -204,9 +220,12 @@ export default function ConnectRequestModal({
         },
         requestedPerson: {
           id: person.id,
+          userKey: person.userKey || person.id,
+          role: isFindCare ? "Care Giver" : "Care Receiver",
           name: person.name,
           title: person.title,
           locality: person.locality,
+          email: person.email || "",
           phone: person.fullPhone || person.maskedPhone,
         },
       });

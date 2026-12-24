@@ -246,6 +246,87 @@ function MyProfile() {
     );
   });
 
+  const hasCareReceiverRole = formData.userTypes.some((t) => {
+    const normalized = String(t || "").toLowerCase();
+    return normalized === "care receiver" || normalized === "both";
+  });
+
+  const hasCareGiverRole = formData.userTypes.some((t) => {
+    const normalized = String(t || "").toLowerCase();
+    return (
+      normalized === "care giver" ||
+      normalized === "caregiver" ||
+      normalized === "both"
+    );
+  });
+
+  const handleAddRole = (roleToAdd) => {
+    const baseProfile = initialProfile || profile || {};
+    const existingRoles = (formData.userTypes || [])
+      .map((t) => (typeof t === "string" ? t : t?.roleName || ""))
+      .filter(Boolean);
+
+    const nextRolesSet = new Set(existingRoles);
+    nextRolesSet.add(roleToAdd);
+
+    const hasCG =
+      nextRolesSet.has("Care Giver") ||
+      existingRoles.some((r) => r.toLowerCase() === "caregiver");
+    const hasCR = nextRolesSet.has("Care Receiver");
+    if (hasCG && hasCR) {
+      nextRolesSet.add("Both");
+    }
+
+    const nextUserTypes = Array.from(nextRolesSet);
+    const phone = String(formData.phoneNumber || baseProfile.phoneNumber || "").trim();
+    const nextIds = new Set(baseProfile.careNearnIds || []);
+    const nextRegIds = { ...(baseProfile.registrationIds || {}) };
+    if (phone) {
+      if (roleToAdd === "Care Giver") {
+        const foId = `${phone}FO`;
+        nextIds.add(foId);
+        nextRegIds.findOpportunity = foId;
+      } else if (roleToAdd === "Care Receiver") {
+        const fcId = `${phone}FC`;
+        nextIds.add(fcId);
+        nextRegIds.findCare = fcId;
+      }
+    }
+
+    const updatedUser = {
+      ...baseProfile,
+      ...formData,
+      userTypes: nextUserTypes.map((r) => ({ roleName: r })),
+      selectedRole: hasCG && hasCR ? "Both" : roleToAdd,
+      careNearnIds: Array.from(nextIds),
+      registrationIds: nextRegIds,
+    };
+
+    try {
+      localStorage.setItem("user", JSON.stringify(updatedUser));
+      const regUsers = JSON.parse(localStorage.getItem("registeredUsers") || "[]");
+      const updatedReg = regUsers.map((u) => {
+        const sameId = baseProfile.id && u.id === baseProfile.id;
+        const samePhone =
+          phone && String(u.phoneNumber || "") === phone;
+        return sameId || samePhone ? { ...u, ...updatedUser } : u;
+      });
+      localStorage.setItem("registeredUsers", JSON.stringify(updatedReg));
+    } catch {
+      // Ignore storage errors
+    }
+
+    setFormData((prev) => ({ ...prev, userTypes: nextUserTypes }));
+    setInitialProfile(updatedUser);
+    dispatch(updateProfile(updatedUser));
+    window.dispatchEvent(new Event("user-roles-updated"));
+
+    setSuccessMsg(
+      `${roleToAdd} role added! You can now switch roles anytime from the top profile menu.`
+    );
+    setTimeout(() => setSuccessMsg(null), 4000);
+  };
+
   if (!isLoggedIn || !localStorage.getItem("user")) {
     return <Navigate to="/login" replace />;
   }
@@ -332,6 +413,30 @@ function MyProfile() {
                         {id}
                       </span>
                     ))}
+                  </div>
+                )}
+
+                {/* Add Missing Role CTA */}
+                {(!hasCareGiverRole || !hasCareReceiverRole) && (
+                  <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-2">
+                    {!hasCareGiverRole && (
+                      <button
+                        type="button"
+                        onClick={() => handleAddRole("Care Giver")}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-teal-50 hover:bg-teal-600 text-teal-800 hover:text-white border border-teal-200 text-xs font-bold transition-colors cursor-pointer"
+                      >
+                        <span>+ Add Care Giver Role</span>
+                      </button>
+                    )}
+                    {!hasCareReceiverRole && (
+                      <button
+                        type="button"
+                        onClick={() => handleAddRole("Care Receiver")}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-rose-50 hover:bg-[#E8436E] text-[#E8436E] hover:text-white border border-rose-200 text-xs font-bold transition-colors cursor-pointer"
+                      >
+                        <span>+ Add Care Receiver Role</span>
+                      </button>
+                    )}
                   </div>
                 )}
               </div>

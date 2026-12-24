@@ -9,6 +9,8 @@ import {
   getAllCareReceivers,
   saveCareGiverSearchPreferences,
   loadCareGiverSearchPreferences,
+  saveCareReceiverSearchPreferences,
+  loadCareReceiverSearchPreferences,
 } from "../data/matchDirectory";
 import {
   FaArrowLeft,
@@ -35,37 +37,41 @@ export default function MatchResults() {
   const mode = state.mode === "find-opportunity" ? "find-opportunity" : "find-care";
   const isFindCare = mode === "find-care";
 
-  const savedSearch = !isFindCare
-    ? (() => {
-        try {
-          const user = JSON.parse(localStorage.getItem("user") || "null");
-          return loadCareGiverSearchPreferences(user);
-        } catch {
-          return null;
-        }
-      })()
-    : null;
+  const savedSearch = (() => {
+    try {
+      const user = JSON.parse(localStorage.getItem("user") || "null");
+      return isFindCare
+        ? loadCareReceiverSearchPreferences(user)
+        : loadCareGiverSearchPreferences(user);
+    } catch {
+      return null;
+    }
+  })();
 
-  // Initial criteria passed from FindHelp or FindJob (falling back to saved Care Giver search)
-  const [supportFor, setSupportFor] = useState(state.supportFor || "");
+  // Initial criteria passed from FindHelp or FindJob (falling back to saved search)
+  const [supportFor, setSupportFor] = useState(
+    state.supportFor ?? (isFindCare ? savedSearch?.supportFor || "" : "")
+  );
   const [connectWith, setConnectWith] = useState(
-    state.connectWith || savedSearch?.connectWith || []
+    state.connectWith || (!isFindCare ? savedSearch?.connectWith || [] : [])
   );
   const [selectedItems, setSelectedItems] = useState(
     isFindCare
-      ? state.selectedActivities || []
+      ? state.selectedActivities || savedSearch?.selectedActivities || []
       : state.selectedInterests || savedSearch?.selectedInterests || []
   );
   const [connectionMode, setConnectionMode] = useState(
     isFindCare
-      ? state.connectionMode || "Either — online or in person"
+      ? state.connectionMode ||
+          savedSearch?.connectionMode ||
+          "Either — online or in person"
       : (state.participationMode || savedSearch?.participationMode) === "Both" ||
           !(state.participationMode || savedSearch?.participationMode)
         ? "Either — online or in person"
         : state.participationMode || savedSearch?.participationMode
   );
   const [locality, setLocality] = useState(
-    state.locality || savedSearch?.locality || ""
+    state.locality ?? savedSearch?.locality ?? ""
   );
   const [paymentPreference, setPaymentPreference] = useState(
     state.paymentPreference || savedSearch?.paymentPreference || "Open to both"
@@ -141,29 +147,41 @@ export default function MatchResults() {
     }, 800);
   };
 
-  // Save Care Giver search preferences when no relevant Care Receivers are found
+  // Save search preferences when no relevant matches are found
   useEffect(() => {
-    if (isFindCare || filteredMatches.length > 0) return;
+    if (filteredMatches.length > 0) return;
     try {
       const user = JSON.parse(localStorage.getItem("user") || "null");
-      saveCareGiverSearchPreferences(user, {
-        ...state,
-        connectWith,
-        selectedInterests: selectedItems,
-        participationMode:
-          connectionMode === "Either — online or in person"
-            ? "Both"
-            : connectionMode,
-        paymentPreference,
-        locality,
-        hadNoResults: true,
-      });
+      if (isFindCare) {
+        saveCareReceiverSearchPreferences(user, {
+          ...state,
+          supportFor,
+          selectedActivities: selectedItems,
+          connectionMode,
+          locality,
+          hadNoResults: true,
+        });
+      } else {
+        saveCareGiverSearchPreferences(user, {
+          ...state,
+          connectWith,
+          selectedInterests: selectedItems,
+          participationMode:
+            connectionMode === "Either — online or in person"
+              ? "Both"
+              : connectionMode,
+          paymentPreference,
+          locality,
+          hadNoResults: true,
+        });
+      }
     } catch {
       // Ignore storage errors
     }
   }, [
     isFindCare,
     filteredMatches.length,
+    supportFor,
     connectWith,
     selectedItems,
     connectionMode,
@@ -348,11 +366,11 @@ export default function MatchResults() {
           <p className="text-xs text-slate-500 max-w-md mx-auto">
             Try resetting filters or broadening your selected activities, locality, or connection mode.
           </p>
-          {!isFindCare && (
-            <p className="text-xs font-semibold text-teal-700 bg-teal-50 border border-teal-200/80 rounded-xl px-4 py-2 max-w-md mx-auto">
-              Your search preferences have been saved in the system for the next time you look for relevant Care Receivers.
-            </p>
-          )}
+          <p className="text-xs font-semibold text-teal-700 bg-teal-50 border border-teal-200/80 rounded-xl px-4 py-2 max-w-md mx-auto">
+            {isFindCare
+              ? "Your search preferences have been saved in the system for the next time you look for Care Nurturers."
+              : "Your search preferences have been saved in the system for the next time you look for relevant Care Receivers."}
+          </p>
           <button
             type="button"
             onClick={handleResetFilters}
