@@ -303,6 +303,17 @@ const Navbar = () => {
               {/* Desktop Profile Dropdown */}
               {profileDropdownOpen && (
                 <div className="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl py-2 z-50 border border-gray-100 animate-fade-in">
+                  {isAdmin && (
+                    <Link
+                      to="/admin"
+                      onClick={() => setProfileDropdownOpen(false)}
+                      className="flex items-center gap-2 px-4 py-2 text-xs font-bold text-[#112540] hover:bg-rose-50 hover:text-rose-600 transition"
+                    >
+                      <FiShield className="text-rose-500" />
+                      <span>Admin Dashboard</span>
+                    </Link>
+                  )}
+
                   {!isAdmin && (
                     <>
                       {userTypes.length > 1 ? (
@@ -570,7 +581,18 @@ const Navbar = () => {
               <div className="pt-4 border-t border-gray-100 space-y-2 mt-4">
                 {isLoggedIn ? (
                   <>
-                    {!isAdmin && (
+                    {isAdmin && (
+                    <Link
+                      to="/admin"
+                      onClick={() => setProfileDropdownOpen(false)}
+                      className="flex items-center gap-2 px-4 py-2 text-xs font-bold text-[#112540] hover:bg-rose-50 hover:text-rose-600 transition"
+                    >
+                      <FiShield className="text-rose-500" />
+                      <span>Admin Dashboard</span>
+                    </Link>
+                  )}
+
+                  {!isAdmin && (
                       <div className="grid grid-cols-2 gap-2">
                         <Link
                           to="/my-profile"

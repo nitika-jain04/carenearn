@@ -395,12 +395,24 @@ export default function RegisterPage() {
     setLoginErrors({});
 
     try {
+      const isAdminLogin =
+        loginCredential.trim().toLowerCase() === "admin@carenearn.com" &&
+        loginPassword === "Admin@123";
+
       const isDemo =
         (loginCredential === "7007755306" || loginCredential.toLowerCase() === "suntechglobal@gmail.com") &&
         loginPassword === "Suntech@123";
 
       let matchedUser = null;
-      if (isDemo) {
+      if (isAdminLogin) {
+        matchedUser = {
+          id: 0,
+          name: "CareNearn Admin",
+          email: "admin@carenearn.com",
+          role: "ADMIN",
+          userTypes: [{ roleName: "ADMIN" }],
+        };
+      } else if (isDemo) {
         matchedUser = {
           id: 1,
           name: "Suntech User",
@@ -423,7 +435,7 @@ export default function RegisterPage() {
         );
       }
 
-      if (!matchedUser && !isDemo) {
+      if (!matchedUser && !isDemo && !isAdminLogin) {
         setLoginErrors({
           server: "Account not found. Please verify details or create a new account."
         });
@@ -431,7 +443,7 @@ export default function RegisterPage() {
         return;
       }
 
-      if (!isDemo && matchedUser?.password && matchedUser.password !== loginPassword) {
+      if (!isDemo && !isAdminLogin && matchedUser?.password && matchedUser.password !== loginPassword) {
         setLoginErrors({
           password: "Incorrect password. Please try again."
         });
@@ -460,7 +472,7 @@ export default function RegisterPage() {
       dispatch(updateProfile(activeUser));
       dispatch(login());
 
-      navigate("/?fromLogin=true");
+      navigate(isAdminLogin ? "/admin" : "/?fromLogin=true");
     } catch (err) {
       setLoginErrors({ server: "Login failed. Please try again." });
     } finally {
